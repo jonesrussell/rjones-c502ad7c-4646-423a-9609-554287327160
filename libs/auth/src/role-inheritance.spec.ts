@@ -20,9 +20,9 @@ describe('role-inheritance', () => {
       expect(perms).toContain(Permission.AuditLogRead);
     });
 
-    it('Viewer should only have TaskRead', () => {
+    it('Viewer should have TaskRead and OrgRead', () => {
       const perms = getEffectivePermissions(UserRole.Viewer);
-      expect(perms).toEqual([Permission.TaskRead]);
+      expect(perms).toEqual([Permission.TaskRead, Permission.OrgRead]);
     });
   });
 

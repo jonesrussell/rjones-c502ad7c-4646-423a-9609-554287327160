@@ -1,0 +1,12 @@
+{
+    auto_https off
+}
+
+:80 {
+    handle /api* {
+        reverse_proxy api:3000
+    }
+    handle {
+        reverse_proxy dashboard:80
+    }
+}

@@ -15,9 +15,12 @@ import { TaskFormComponent } from './task-form.component';
   template: `
     <div class="min-h-screen flex flex-col
                 bg-slate-50 bg-grid-light dark:bg-navy-900 dark:bg-grid">
+      <a href="#main-content" class="absolute left-4 -top-12 focus:top-4 focus:z-50 px-4 py-2 rounded-lg bg-accent-cyan text-white font-medium transition-all focus:outline-none focus:ring-2 focus:ring-accent-cyan focus:ring-offset-2">
+        Skip to main content
+      </a>
 
       <!-- Header -->
-      <header class="border-b
+      <header role="banner" class="border-b
                       bg-white/80 backdrop-blur-sm border-slate-200
                       dark:bg-navy-800/80 dark:backdrop-blur-sm dark:border-navy-600">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
@@ -49,6 +52,12 @@ import { TaskFormComponent } from './task-form.component';
               </select>
 
               @if (showAuditLink()) {
+                <a routerLink="/settings/users"
+                   class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-colors
+                          text-slate-500 hover:text-slate-700 hover:bg-slate-100
+                          dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700">
+                  Users
+                </a>
                 <a routerLink="/audit"
                    class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-colors
                           text-slate-500 hover:text-slate-700 hover:bg-slate-100
@@ -58,6 +67,14 @@ import { TaskFormComponent } from './task-form.component';
                   </svg>
                   Audit
                 </a>
+                @if (auth.currentUser()?.role === 'owner') {
+                <a routerLink="/settings/organizations"
+                   class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-colors
+                          text-slate-500 hover:text-slate-700 hover:bg-slate-100
+                          dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700">
+                  Orgs
+                </a>
+                }
               }
 
               <!-- Theme toggle -->
@@ -82,10 +99,10 @@ import { TaskFormComponent } from './task-form.component';
               <!-- User info & logout -->
               <div class="flex items-center gap-2 pl-2 border-l
                           border-slate-200 dark:border-navy-600">
-                <span class="hidden sm:inline text-xs font-mono
-                             text-slate-500 dark:text-slate-500">
+                <a routerLink="/settings/profile" class="hidden sm:inline text-xs font-mono
+                             text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
                   {{ auth.currentUser()?.email }}
-                </span>
+                </a>
                 <span class="hidden sm:inline text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded
                              {{ roleBadgeClasses }}">
                   {{ auth.currentUser()?.role }}
@@ -180,7 +197,7 @@ import { TaskFormComponent } from './task-form.component';
       </div>
 
       <!-- Main content -->
-      <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      <main id="main-content" role="main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
         @if (tasksSvc.loading()) {
           <div class="flex items-center justify-center py-20">
             <div class="flex items-center gap-3 text-slate-400 dark:text-slate-500">

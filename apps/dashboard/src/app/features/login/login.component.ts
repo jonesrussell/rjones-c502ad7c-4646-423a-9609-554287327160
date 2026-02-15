@@ -1,14 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
     <div class="min-h-screen flex items-center justify-center px-4 relative overflow-hidden
                 bg-slate-50 bg-grid-light dark:bg-navy-900 dark:bg-grid">
@@ -136,6 +136,13 @@ import { ThemeService } from '../../core/theme.service';
                 }
               </button>
             </div>
+
+            <p class="text-center text-sm text-slate-500 dark:text-slate-500">
+              New user?
+              <a routerLink="/register" class="font-medium text-accent-cyan hover:text-accent-cyan-dim">
+                Create account
+              </a>
+            </p>
           </form>
 
           <!-- Demo credentials -->

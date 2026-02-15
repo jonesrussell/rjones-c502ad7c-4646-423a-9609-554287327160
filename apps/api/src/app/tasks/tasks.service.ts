@@ -69,8 +69,8 @@ export class TasksService {
   }
 
   async remove(id: string, user: JwtPayload): Promise<void> {
-    const task = await this.findOne(id, user);
-    await this.taskRepo.remove(task);
+    await this.findOne(id, user);
+    await this.taskRepo.softDelete(id);
   }
 
   async reorder(id: string, sortOrder: number, user: JwtPayload): Promise<TaskEntity> {

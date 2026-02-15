@@ -4,12 +4,20 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import { UserEntity } from '../../entities/user.entity';
+import { OrganizationEntity } from '../../entities/organization.entity';
 import * as bcrypt from 'bcrypt';
 
 describe('AuthService', () => {
   let service: AuthService;
   const mockUserRepo = {
     findOne: jest.fn(),
+    create: jest.fn((dto) => dto),
+    save: jest.fn((e) => Promise.resolve({ ...e, id: 'new-id' })),
+  };
+  const mockOrgRepo = {
+    findOne: jest.fn(),
+    create: jest.fn((dto) => dto),
+    save: jest.fn((e) => Promise.resolve({ ...e, id: 'org-1' })),
   };
   const mockJwtService = {
     sign: jest.fn().mockReturnValue('mock-jwt-token'),
@@ -21,6 +29,7 @@ describe('AuthService', () => {
       providers: [
         AuthService,
         { provide: getRepositoryToken(UserEntity), useValue: mockUserRepo },
+        { provide: getRepositoryToken(OrganizationEntity), useValue: mockOrgRepo },
         { provide: JwtService, useValue: mockJwtService },
       ],
     }).compile();

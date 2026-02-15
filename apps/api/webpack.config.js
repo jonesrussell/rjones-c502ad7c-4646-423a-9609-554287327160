@@ -15,7 +15,9 @@ module.exports = {
       compiler: 'tsc',
       main: './src/main.ts',
       tsConfig: './tsconfig.app.json',
-      assets: [],
+      assets: [
+        { input: './config', glob: '**/*', output: './config' },
+      ],
       optimization: false,
       outputHashing: 'none',
       generatePackageJson: true,

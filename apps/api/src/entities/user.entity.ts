@@ -5,6 +5,7 @@ import {
   ManyToOne,
   JoinColumn,
   CreateDateColumn,
+  DeleteDateColumn,
 } from 'typeorm';
 import { UserRole } from '@turbovets-stms/data';
 import { OrganizationEntity } from './organization.entity';
@@ -32,4 +33,7 @@ export class UserEntity {
 
   @CreateDateColumn()
   createdAt: Date;
+
+  @DeleteDateColumn()
+  deletedAt: Date | null;
 }

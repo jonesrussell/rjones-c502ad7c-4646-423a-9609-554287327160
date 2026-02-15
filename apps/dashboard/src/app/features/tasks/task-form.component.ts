@@ -11,9 +11,12 @@ import { TasksService, TaskStatus, TaskCategory } from '../../core/tasks.service
     <form [formGroup]="form" (ngSubmit)="onSubmit()"
           class="flex flex-wrap items-end gap-3">
       <div class="flex-1 min-w-[200px]">
+        <label for="task-title" class="sr-only">Task title</label>
         <input
+          id="task-title"
           #titleInput
           formControlName="title"
+          aria-label="Task title"
           placeholder="What needs to be done?"
           class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none transition-all duration-200
                  bg-white border border-slate-200 text-slate-800 placeholder-slate-400 input-glow-light

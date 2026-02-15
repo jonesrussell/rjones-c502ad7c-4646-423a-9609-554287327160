@@ -1,7 +1,7 @@
-import { Controller, Post, Body, UseGuards, Get } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Get, Patch } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthService } from './auth.service';
-import { LoginDto, AuthResponseDto, JwtPayload } from '@turbovets-stms/data';
+import { LoginDto, RegisterDto, UpdateProfileDto, AuthResponseDto, JwtPayload } from '@turbovets-stms/data';
 import { User } from './user.decorator';
 import { Public } from './public.decorator';
 
@@ -15,6 +15,12 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  @Public()
+  @Post('register')
+  async register(@Body() dto: RegisterDto): Promise<AuthResponseDto> {
+    return this.authService.register(dto);
+  }
+
   @Get('me')
   @UseGuards(AuthGuard('jwt'))
   me(@User() payload: JwtPayload) {
@@ -24,5 +30,11 @@ export class AuthController {
       organizationId: payload.organizationId,
       role: payload.role,
     };
+  }
+
+  @Patch('me')
+  @UseGuards(AuthGuard('jwt'))
+  async updateProfile(@Body() dto: UpdateProfileDto, @User() payload: JwtPayload) {
+    return this.authService.updateProfile(payload.sub, dto);
   }
 }

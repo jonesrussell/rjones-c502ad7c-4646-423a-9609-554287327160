@@ -45,6 +45,19 @@ export class AuthService {
       );
   }
 
+  register(email: string, password: string) {
+    return this.http
+      .post<AuthResponseDto>(`${environment.apiUrl}/auth/register`, { email, password })
+      .pipe(
+        tap((res) => {
+          localStorage.setItem(TOKEN_KEY, res.access_token);
+          localStorage.setItem(USER_KEY, JSON.stringify(res.user));
+          this.tokenSignal.set(res.access_token);
+          this.userSignal.set(res.user);
+        })
+      );
+  }
+
   logout() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -55,5 +68,16 @@ export class AuthService {
 
   getToken(): string | null {
     return this.tokenSignal();
+  }
+
+  updateProfile(data: { email?: string; password?: string; currentPassword?: string }) {
+    return this.http
+      .patch<User>(`${environment.apiUrl}/auth/me`, data)
+      .pipe(
+        tap((user) => {
+          localStorage.setItem(USER_KEY, JSON.stringify(user));
+          this.userSignal.set(user);
+        })
+      );
   }
 }

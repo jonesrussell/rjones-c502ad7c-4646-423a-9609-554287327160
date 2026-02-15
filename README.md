@@ -23,13 +23,21 @@ Copy `.env.example` to `.env` and configure:
 cp .env.example .env
 ```
 
-**Backend** (`.env`, read by the API at runtime):
+**Backend** (`.env` overrides `apps/api/config/default.json`):
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | JWT_SECRET | Secret for signing JWT tokens | (required in production) |
 | DATABASE_PATH | SQLite database file path | `./data/sqlite.db` |
 | PORT | API server port | `3000` |
+
+Runtime config is loaded from `apps/api/config/default.json` and optional `apps/api/config/{NODE_ENV}.json`. Environment variables override file values. See `apps/api/config/default.json` for all options.
+
+**Database migrations:** TypeORM migrations run automatically on API startup. Schema is managed via migrations in `apps/api/src/migrations/`; `synchronize` is disabled in production.
+
+**Performance budgets (dashboard):** Initial bundle warning 500kb / error 1mb; per-component styles 4kb / 8kb. See `apps/dashboard/project.json` configurations. Routes use lazy `loadComponent` for code splitting.
+
+**Environment promotion:** Config files `apps/api/config/{development,staging,production}.json` overlay `default.json`. Set `NODE_ENV` (dev/staging/production) to load the appropriate config. For deployment: dev from `main`; staging from `main`; prod from `release/*` or tagged releases. Use CI secrets for `JWT_SECRET`, `DATABASE_PATH`, etc. per environment.
 
 **Frontend** (compile-time, in `apps/dashboard/src/environments/`):
 

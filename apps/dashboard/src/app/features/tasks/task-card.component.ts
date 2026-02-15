@@ -11,6 +11,8 @@ import { AuthService } from '../../core/auth/auth.service';
   imports: [CommonModule, DragDropModule, FormsModule],
   template: `
     <div
+      role="article"
+      aria-label="Task: {{ task.title }}"
       cdkDrag
       [cdkDragData]="task"
       [cdkDragDisabled]="!canEdit"
@@ -146,12 +148,20 @@ export class TaskCardComponent {
   }
 
   saveEdit() {
-    if (this.editTitle.trim() && this.editTitle !== this.task.title) {
-      this.tasksSvc.update(this.task.id, { title: this.editTitle.trim() }).subscribe({
-        next: () => this.updated.emit(),
-      });
+    if (!this.editTitle.trim() || this.editTitle === this.task.title) {
+      this.editing = false;
+      return;
     }
-    this.editing = false;
+    const previousTitle = this.task.title;
+    this.tasksSvc.update(this.task.id, { title: this.editTitle.trim() }).subscribe({
+      next: () => {
+        this.updated.emit();
+        this.editing = false;
+      },
+      error: () => {
+        this.editTitle = previousTitle;
+      },
+    });
   }
 
   onStatusChange(status: TaskStatus) {

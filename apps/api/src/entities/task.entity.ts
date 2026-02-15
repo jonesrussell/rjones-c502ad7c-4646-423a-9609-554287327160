@@ -5,6 +5,7 @@ import {
   ManyToOne,
   JoinColumn,
   CreateDateColumn,
+  DeleteDateColumn,
 } from 'typeorm';
 import { TaskStatus, TaskCategory } from '@turbovets-stms/data';
 import { UserEntity } from './user.entity';
@@ -43,4 +44,7 @@ export class TaskEntity {
 
   @CreateDateColumn()
   createdAt: Date;
+
+  @DeleteDateColumn()
+  deletedAt: Date | null;
 }

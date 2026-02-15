@@ -8,6 +8,10 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.TaskUpdate,
     Permission.TaskDelete,
     Permission.AuditLogRead,
+    Permission.OrgCreate,
+    Permission.OrgRead,
+    Permission.UserRead,
+    Permission.UserRoleUpdate,
   ],
   [UserRole.Admin]: [
     Permission.TaskCreate,
@@ -15,8 +19,11 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.TaskUpdate,
     Permission.TaskDelete,
     Permission.AuditLogRead,
+    Permission.OrgRead,
+    Permission.UserRead,
+    Permission.UserRoleUpdate,
   ],
-  [UserRole.Viewer]: [Permission.TaskRead],
+  [UserRole.Viewer]: [Permission.TaskRead, Permission.OrgRead],
 };
 
 export function getEffectivePermissions(role: UserRole): Permission[] {
