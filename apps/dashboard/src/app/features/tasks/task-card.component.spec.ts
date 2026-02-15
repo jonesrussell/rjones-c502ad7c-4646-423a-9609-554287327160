@@ -3,13 +3,14 @@ import { TaskCardComponent } from './task-card.component';
 import { TasksService } from '../../core/tasks.service';
 import { AuthService } from '../../core/auth/auth.service';
 import type { Task } from '@turbovets-stms/data';
+import { TaskStatus, TaskCategory } from '@turbovets-stms/data';
 import { of } from 'rxjs';
 
 const mockTask: Task = {
   id: '1',
   title: 'Test task',
-  status: 'todo',
-  category: 'work',
+  status: TaskStatus.Todo,
+  category: TaskCategory.Work,
   sortOrder: 0,
   userId: 'user-1',
   organizationId: 'org-1',
