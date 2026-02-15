@@ -2,7 +2,12 @@
   "name": "@nx-turbovets/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "dev": "npx nx run-many -t serve -p api,dashboard",
+    "build": "npx nx run-many -t build",
+    "test": "npx nx run-many -t test",
+    "lint": "npx nx run-many -t lint"
+  },
   "private": true,
   "dependencies": {
     "@angular/cdk": "^21.1.4",
