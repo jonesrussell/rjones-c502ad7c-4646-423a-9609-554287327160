@@ -1,6 +1,9 @@
 {
   "name": "Turbovets STMS",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "mounts": [
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/node/.ssh,type=bind,readonly"
+  ],
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
       "installZsh": true,
