@@ -61,6 +61,15 @@
         }
       }
     },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "tsc --noEmit -p apps/api/tsconfig.app.json",
+          "tsc --noEmit -p apps/api/tsconfig.spec.json"
+        ]
+      }
+    },
     "test": {
       "options": {
         "passWithNoTests": true
