@@ -81,7 +81,8 @@ export class LoginComponent {
     if (this.form.invalid) return;
     this.loading = true;
     this.errorMessage = '';
-    this.auth.login(this.form.value.email!, this.form.value.password!).subscribe({
+    const { email, password } = this.form.getRawValue();
+    this.auth.login(email, password).subscribe({
       next: () => this.router.navigate(['/tasks']),
       error: (err) => {
         this.loading = false;

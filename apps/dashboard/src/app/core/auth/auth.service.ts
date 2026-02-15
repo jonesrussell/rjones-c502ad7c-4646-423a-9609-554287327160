@@ -1,36 +1,27 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
+
+import type { User, AuthResponseDto } from '@turbovets-stms/data';
 
 const TOKEN_KEY = 'jwt_token';
 const USER_KEY = 'user';
 
-export interface User {
-  id: string;
-  email: string;
-  organizationId: string;
-  role: string;
-}
-
-export interface AuthResponse {
-  access_token: string;
-  user: User;
-}
+export type { User };
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+
   private tokenSignal = signal<string | null>(this.getStoredToken());
   private userSignal = signal<User | null>(this.getStoredUser());
 
   token = this.tokenSignal.asReadonly();
   currentUser = this.userSignal.asReadonly();
   isAuthenticated = computed(() => !!this.tokenSignal());
-
-  constructor(
-    private http: HttpClient,
-    private router: Router
-  ) {}
 
   private getStoredToken(): string | null {
     return localStorage.getItem(TOKEN_KEY);
@@ -43,7 +34,7 @@ export class AuthService {
 
   login(email: string, password: string) {
     return this.http
-      .post<AuthResponse>('http://localhost:3000/api/auth/login', { email, password })
+      .post<AuthResponseDto>(`${environment.apiUrl}/auth/login`, { email, password })
       .pipe(
         tap((res) => {
           localStorage.setItem(TOKEN_KEY, res.access_token);

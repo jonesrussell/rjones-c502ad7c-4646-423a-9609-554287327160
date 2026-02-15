@@ -1,28 +1,12 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
-const API_URL = 'http://localhost:3000/api';
+import { environment } from '../../environments/environment';
+import { TaskStatus, TaskCategory } from '@turbovets-stms/data';
+import type { Task, CreateTaskDto } from '@turbovets-stms/data';
 
-export type TaskStatus = 'todo' | 'in_progress' | 'done';
-export type TaskCategory = 'work' | 'personal';
-
-export interface Task {
-  id: string;
-  title: string;
-  status: TaskStatus;
-  category: TaskCategory;
-  sortOrder: number;
-  userId: string;
-  organizationId: string;
-  createdAt: string;
-}
-
-export interface CreateTaskDto {
-  title: string;
-  status?: TaskStatus;
-  category?: TaskCategory;
-  sortOrder?: number;
-}
+export type { Task };
+export { TaskStatus, TaskCategory };
 
 @Injectable({ providedIn: 'root' })
 export class TasksService {
@@ -32,9 +16,8 @@ export class TasksService {
   tasks = this.tasksSignal.asReadonly();
   loading = this.loadingSignal.asReadonly();
 
-  constructor(private http: HttpClient) {}
-
-  private api = API_URL + '/tasks';
+  private http = inject(HttpClient);
+  private api = environment.apiUrl + '/tasks';
 
   loadTasks() {
     this.loadingSignal.set(true);

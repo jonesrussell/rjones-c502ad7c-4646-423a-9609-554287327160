@@ -42,7 +42,7 @@ export class AuditInterceptor implements NestInterceptor {
             resource,
             metadata
           )
-          .catch(() => {});
+          .catch(() => { /* audit log is best-effort */ });
       })
     );
   }

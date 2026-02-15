@@ -1,7 +1,7 @@
 import { Component, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TasksService } from '../../core/tasks.service';
+import { TasksService, TaskStatus, TaskCategory } from '../../core/tasks.service';
 
 @Component({
   selector: 'app-task-form',
@@ -46,23 +46,23 @@ export class TaskFormComponent {
 
   form = this.fb.nonNullable.group({
     title: ['', Validators.required],
-    status: ['todo' as const],
-    category: ['work' as const],
+    status: [TaskStatus.Todo as TaskStatus],
+    category: [TaskCategory.Work as TaskCategory],
   });
 
 
   onSubmit() {
     if (this.form.invalid) return;
-    const v = this.form.value;
+    const v = this.form.getRawValue();
     this.tasksSvc
       .create({
-        title: v.title!,
+        title: v.title,
         status: v.status,
         category: v.category,
       })
       .subscribe({
         next: () => {
-          this.form.reset({ title: '', status: 'todo', category: 'work' });
+          this.form.reset({ title: '', status: TaskStatus.Todo, category: TaskCategory.Work });
           this.created.emit();
         },
       });

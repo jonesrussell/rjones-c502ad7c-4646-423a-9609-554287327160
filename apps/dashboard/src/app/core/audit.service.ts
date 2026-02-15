@@ -1,8 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
-const API_URL = 'http://localhost:3000/api';
+import { environment } from '../../environments/environment';
 
 export interface AuditLogEntry {
   id: string;
@@ -16,9 +15,9 @@ export interface AuditLogEntry {
 
 @Injectable({ providedIn: 'root' })
 export class AuditService {
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   getLogs(): Observable<AuditLogEntry[]> {
-    return this.http.get<AuditLogEntry[]>(API_URL + '/audit-log');
+    return this.http.get<AuditLogEntry[]>(environment.apiUrl + '/audit-log');
   }
 }
