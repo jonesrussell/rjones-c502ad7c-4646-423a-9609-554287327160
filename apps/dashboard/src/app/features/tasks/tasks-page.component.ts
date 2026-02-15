@@ -171,9 +171,11 @@ import { TaskFormComponent } from './task-form.component';
           </div>
 
           <!-- New task form -->
-          <div class="animate-slide-up" style="animation-delay: 100ms; opacity: 0">
-            <app-task-form #taskForm (created)="tasksSvc.loadTasks()" />
-          </div>
+          @if (canCreateTask) {
+            <div class="animate-slide-up" style="animation-delay: 100ms; opacity: 0">
+              <app-task-form #taskForm (created)="tasksSvc.loadTasks()" />
+            </div>
+          }
         </div>
       </div>
 
@@ -318,9 +320,11 @@ import { TaskFormComponent } from './task-form.component';
                 </svg>
               </div>
               <p class="text-sm font-medium text-slate-500 dark:text-slate-400">No tasks yet</p>
-              <p class="text-xs mt-1 text-slate-400 dark:text-slate-600">
-                Create your first task above or press <kbd>N</kbd>
-              </p>
+              @if (canCreateTask) {
+                <p class="text-xs mt-1 text-slate-400 dark:text-slate-600">
+                  Create your first task above or press <kbd>N</kbd>
+                </p>
+              }
             </div>
           }
         }
@@ -352,10 +356,12 @@ import { TaskFormComponent } from './task-form.component';
               </button>
             </div>
             <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm text-slate-600 dark:text-slate-300">New task</span>
-                <kbd>N</kbd>
-              </div>
+              @if (canCreateTask) {
+                <div class="flex items-center justify-between">
+                  <span class="text-sm text-slate-600 dark:text-slate-300">New task</span>
+                  <kbd>N</kbd>
+                </div>
+              }
               <div class="flex items-center justify-between">
                 <span class="text-sm text-slate-600 dark:text-slate-300">Toggle theme</span>
                 <kbd>T</kbd>
@@ -389,6 +395,11 @@ export class TasksPageComponent implements OnInit {
     const role = this.auth.currentUser()?.role ?? '';
     return role === 'owner' || role === 'admin';
   };
+
+  get canCreateTask(): boolean {
+    const role = this.auth.currentUser()?.role;
+    return role === 'owner' || role === 'admin';
+  }
 
   get roleBadgeClasses(): string {
     const role = this.auth.currentUser()?.role;
@@ -446,12 +457,20 @@ export class TasksPageComponent implements OnInit {
     const task = event.item.data as Task;
     if (!task) return;
 
+    const handleError = () => {
+      this.tasksSvc.loadTasks();
+    };
+
     if (event.previousContainer !== event.container) {
       // Moving between columns — update status
-      this.tasksSvc.update(task.id, { status: targetStatus as TaskStatus }).subscribe();
+      this.tasksSvc.update(task.id, { status: targetStatus as TaskStatus }).subscribe({
+        error: handleError,
+      });
     } else if (event.previousIndex !== event.currentIndex) {
       // Reordering within same column
-      this.tasksSvc.reorder(task.id, event.currentIndex).subscribe();
+      this.tasksSvc.reorder(task.id, event.currentIndex).subscribe({
+        error: handleError,
+      });
     }
   }
 
@@ -465,7 +484,7 @@ export class TasksPageComponent implements OnInit {
       case 'n':
       case 'N':
         event.preventDefault();
-        this.taskForm?.focusInput();
+        if (this.canCreateTask) this.taskForm?.focusInput();
         break;
       case 't':
       case 'T':

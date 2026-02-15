@@ -13,7 +13,10 @@ import { AuthService } from '../../core/auth/auth.service';
     <div
       cdkDrag
       [cdkDragData]="task"
-      class="group rounded-lg p-3.5 transition-all duration-200 cursor-grab active:cursor-grabbing
+      [cdkDragDisabled]="!canEdit"
+      [class.cursor-grab]="canEdit"
+      [class.cursor-default]="!canEdit"
+      class="group rounded-lg p-3.5 transition-all duration-200
              bg-white border border-slate-200 shadow-card-light hover:shadow-md
              dark:bg-navy-700/60 dark:border-navy-500/50 dark:shadow-card-dark dark:hover:border-accent-cyan/20 dark:hover:shadow-glow-cyan-sm"
     >
@@ -27,6 +30,7 @@ import { AuthService } from '../../core/auth/auth.service';
       <!-- Card content -->
       <div class="flex items-start gap-3">
         <!-- Drag indicator -->
+        @if (canEdit) {
         <div class="mt-0.5 flex flex-col gap-[3px] opacity-0 group-hover:opacity-40 transition-opacity pt-1"
              cdkDragHandle>
           <div class="flex gap-[3px]">
@@ -42,6 +46,7 @@ import { AuthService } from '../../core/auth/auth.service';
             <div class="w-1 h-1 rounded-full bg-current"></div>
           </div>
         </div>
+        }
 
         <!-- Main content -->
         <div class="flex-1 min-w-0">
@@ -62,7 +67,7 @@ import { AuthService } from '../../core/auth/auth.service';
               class="block text-sm font-medium leading-snug truncate
                      text-slate-700 dark:text-slate-200"
               (dblclick)="startEdit()"
-              title="Double-click to edit"
+              [title]="canEdit ? 'Double-click to edit' : null"
             >
               {{ task.title }}
             </span>
@@ -122,7 +127,11 @@ export class TaskCardComponent {
 
   editing = false;
   editTitle = '';
-  canEdit = true;
+
+  get canEdit(): boolean {
+    const role = this.auth.currentUser()?.role;
+    return role === 'owner' || role === 'admin';
+  }
 
   get categoryClasses(): string {
     return this.task.category === 'work'
