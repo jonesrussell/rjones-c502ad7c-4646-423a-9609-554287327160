@@ -1,4 +1,4 @@
-import { Component, output, inject } from '@angular/core';
+import { Component, output, inject, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TasksService, TaskStatus, TaskCategory } from '../../core/tasks.service';
@@ -8,23 +8,23 @@ import { TasksService, TaskStatus, TaskCategory } from '../../core/tasks.service
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-wrap gap-4">
-      <input
-        formControlName="title"
-        placeholder="New task title"
-        class="flex-1 min-w-[200px] px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
-      />
-      <select
-        formControlName="status"
-        class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
-      >
-        <option value="todo">Todo</option>
-        <option value="in_progress">In progress</option>
-        <option value="done">Done</option>
-      </select>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()"
+          class="flex flex-wrap items-end gap-3">
+      <div class="flex-1 min-w-[200px]">
+        <input
+          #titleInput
+          formControlName="title"
+          placeholder="What needs to be done?"
+          class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none transition-all duration-200
+                 bg-white border border-slate-200 text-slate-800 placeholder-slate-400 input-glow-light
+                 dark:bg-navy-700/50 dark:border-navy-500 dark:text-slate-100 dark:placeholder-slate-500 dark:input-glow"
+        />
+      </div>
       <select
         formControlName="category"
-        class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+        class="px-3 py-2.5 rounded-xl text-sm outline-none transition-all duration-200 cursor-pointer
+               bg-white border border-slate-200 text-slate-700
+               dark:bg-navy-700/50 dark:border-navy-500 dark:text-slate-300"
       >
         <option value="work">Work</option>
         <option value="personal">Personal</option>
@@ -32,9 +32,16 @@ import { TasksService, TaskStatus, TaskCategory } from '../../core/tasks.service
       <button
         type="submit"
         [disabled]="form.invalid"
-        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white rounded-lg"
+        class="px-5 py-2.5 rounded-xl text-sm font-semibold tracking-wide transition-all duration-200
+               bg-accent-cyan-dim text-white hover:bg-accent-cyan disabled:opacity-30 disabled:cursor-not-allowed
+               hover:shadow-glow-cyan active:scale-[0.97]"
       >
-        Add task
+        <span class="inline-flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+          </svg>
+          Add
+        </span>
       </button>
     </form>
   `,
@@ -44,12 +51,17 @@ export class TaskFormComponent {
   private fb = inject(FormBuilder);
   private tasksSvc = inject(TasksService);
 
+  @ViewChild('titleInput') titleInput!: ElementRef<HTMLInputElement>;
+
   form = this.fb.nonNullable.group({
     title: ['', Validators.required],
     status: [TaskStatus.Todo as TaskStatus],
     category: [TaskCategory.Work as TaskCategory],
   });
 
+  focusInput() {
+    this.titleInput?.nativeElement?.focus();
+  }
 
   onSubmit() {
     if (this.form.invalid) return;

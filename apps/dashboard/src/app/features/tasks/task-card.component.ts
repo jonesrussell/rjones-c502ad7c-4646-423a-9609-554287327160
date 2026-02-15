@@ -12,60 +12,102 @@ import { AuthService } from '../../core/auth/auth.service';
   template: `
     <div
       cdkDrag
-      class="bg-white dark:bg-slate-800 rounded-lg shadow p-4 flex items-center gap-4"
+      [cdkDragData]="task"
+      class="group rounded-lg p-3.5 transition-all duration-200 cursor-grab active:cursor-grabbing
+             bg-white border border-slate-200 shadow-card-light hover:shadow-md
+             dark:bg-navy-700/60 dark:border-navy-500/50 dark:shadow-card-dark dark:hover:border-accent-cyan/20 dark:hover:shadow-glow-cyan-sm"
     >
-      <span cdkDragHandle class="cursor-grab text-slate-400">⋮⋮</span>
-      <div class="flex-1 min-w-0">
-        @if (editing) {
-          <input
-            [ngModel]="editTitle"
-            (ngModelChange)="editTitle = $event"
-            (blur)="saveEdit()"
-            (keydown.enter)="saveEdit()"
-            class="w-full px-2 py-1 border rounded dark:bg-slate-700 dark:border-slate-600"
-            (click)="$event.stopPropagation()"
-          />
-        } @else {
-          <span
-            class="block font-medium text-slate-800 dark:text-slate-100 truncate"
-            (dblclick)="startEdit()"
-          >
-            {{ task.title }}
-          </span>
-          <div class="flex gap-2 mt-1">
-            <span
-              class="text-xs px-2 py-0.5 rounded"
-              [class.bg-amber-100]="task.status === 'todo'"
-              [class.text-amber-800]="task.status === 'todo'"
-              [class.bg-blue-100]="task.status === 'in_progress'"
-              [class.text-blue-800]="task.status === 'in_progress'"
-              [class.bg-green-100]="task.status === 'done'"
-              [class.text-green-800]="task.status === 'done'"
-            >
-              {{ task.status }}
-            </span>
-            <span class="text-xs text-slate-500">{{ task.category }}</span>
-          </div>
-        }
+      <!-- Drag placeholder -->
+      <div *cdkDragPlaceholder
+           class="rounded-lg border-2 border-dashed h-20
+                  border-slate-300 bg-slate-100
+                  dark:border-accent-cyan/20 dark:bg-accent-cyan/5">
       </div>
-      <div class="flex items-center gap-2">
-        <select
-          [value]="task.status"
-          (change)="onStatusChange($any($event.target).value)"
-          class="text-sm px-2 py-1 rounded border dark:bg-slate-700 dark:border-slate-600"
-        >
-          <option value="todo">Todo</option>
-          <option value="in_progress">In progress</option>
-          <option value="done">Done</option>
-        </select>
-        @if (canEdit) {
-          <button
-            (click)="deleteTask()"
-            class="text-red-500 hover:text-red-700 text-sm"
-          >
-            Delete
-          </button>
-        }
+
+      <!-- Card content -->
+      <div class="flex items-start gap-3">
+        <!-- Drag indicator -->
+        <div class="mt-0.5 flex flex-col gap-[3px] opacity-0 group-hover:opacity-40 transition-opacity pt-1"
+             cdkDragHandle>
+          <div class="flex gap-[3px]">
+            <div class="w-1 h-1 rounded-full bg-current"></div>
+            <div class="w-1 h-1 rounded-full bg-current"></div>
+          </div>
+          <div class="flex gap-[3px]">
+            <div class="w-1 h-1 rounded-full bg-current"></div>
+            <div class="w-1 h-1 rounded-full bg-current"></div>
+          </div>
+          <div class="flex gap-[3px]">
+            <div class="w-1 h-1 rounded-full bg-current"></div>
+            <div class="w-1 h-1 rounded-full bg-current"></div>
+          </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="flex-1 min-w-0">
+          @if (editing) {
+            <input
+              [ngModel]="editTitle"
+              (ngModelChange)="editTitle = $event"
+              (blur)="saveEdit()"
+              (keydown.enter)="saveEdit()"
+              (keydown.escape)="editing = false"
+              class="w-full px-2 py-1 rounded-lg text-sm outline-none transition-all
+                     bg-slate-50 border border-slate-300 text-slate-800 input-glow-light
+                     dark:bg-navy-800 dark:border-navy-400 dark:text-slate-100 dark:input-glow"
+              (click)="$event.stopPropagation()"
+            />
+          } @else {
+            <span
+              class="block text-sm font-medium leading-snug truncate
+                     text-slate-700 dark:text-slate-200"
+              (dblclick)="startEdit()"
+              title="Double-click to edit"
+            >
+              {{ task.title }}
+            </span>
+          }
+
+          <!-- Meta row -->
+          <div class="flex items-center gap-2 mt-2">
+            <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded
+                         {{ categoryClasses }}">
+              {{ task.category }}
+            </span>
+            <span class="text-[10px] font-mono
+                         text-slate-400 dark:text-slate-500">
+              {{ task.createdAt | date:'MMM d' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          @if (canEdit) {
+            <button
+              (click)="startEdit(); $event.stopPropagation()"
+              class="p-1 rounded transition-colors
+                     text-slate-400 hover:text-slate-600 hover:bg-slate-100
+                     dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-600"
+              title="Edit"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+              </svg>
+            </button>
+            <button
+              (click)="deleteTask(); $event.stopPropagation()"
+              class="p-1 rounded transition-colors
+                     text-slate-400 hover:text-red-500 hover:bg-red-50
+                     dark:text-slate-500 dark:hover:text-red-400 dark:hover:bg-red-500/10"
+              title="Delete"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          }
+        </div>
       </div>
     </div>
   `,
@@ -80,10 +122,16 @@ export class TaskCardComponent {
 
   editing = false;
   editTitle = '';
-
   canEdit = true;
 
+  get categoryClasses(): string {
+    return this.task.category === 'work'
+      ? 'bg-sky-100 text-sky-700 dark:bg-accent-cyan/10 dark:text-accent-cyan'
+      : 'bg-orange-100 text-orange-700 dark:bg-accent-orange/10 dark:text-accent-orange';
+  }
+
   startEdit() {
+    if (!this.canEdit) return;
     this.editTitle = this.task.title;
     this.editing = true;
   }
