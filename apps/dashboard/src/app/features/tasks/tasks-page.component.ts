@@ -69,14 +69,6 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
                   </svg>
                   Audit
                 </a>
-                @if (auth.currentUser()?.role === 'owner') {
-                <a routerLink="/settings/organizations"
-                   class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-colors
-                          text-slate-500 hover:text-slate-700 hover:bg-slate-100
-                          dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700">
-                  Orgs
-                </a>
-                }
               }
 
               <!-- Theme toggle -->
@@ -98,11 +90,19 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
                 }
               </button>
 
-              <!-- User info & logout -->
+              <!-- User & Orgs (side by side) -->
               <div class="flex items-center gap-2 pl-2 border-l
                           border-slate-200 dark:border-navy-600">
+                @if (auth.currentUser()?.role === 'owner') {
+                  <a routerLink="/settings/organizations"
+                     class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-colors
+                            text-slate-500 hover:text-slate-700 hover:bg-slate-100
+                            dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700">
+                    Orgs
+                  </a>
+                }
                 <a routerLink="/settings/profile" class="hidden sm:inline text-xs font-mono
-                             text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                               text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
                   {{ auth.currentUser()?.email }}
                 </a>
                 <span class="hidden sm:inline text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded

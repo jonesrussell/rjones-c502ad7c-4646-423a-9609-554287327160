@@ -4,6 +4,7 @@
 
 @layer base {
   html {
+    font-size: 18px;
     font-family: 'Outfit', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -11,6 +12,10 @@
 
   body {
     @apply bg-slate-50 text-slate-900;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   html.dark body {
