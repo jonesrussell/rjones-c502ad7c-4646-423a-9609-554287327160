@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { UsersService, UserListItem } from '../../core/users.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { isPrivilegedRole } from '@turbovets-stms/data';
+import { getRoleBadgeClasses } from '../../core/role-utils';
 
 @Component({
   selector: 'app-users-settings',
@@ -68,22 +70,15 @@ export class UsersSettingsComponent implements OnInit {
   loading = signal(true);
 
   canChangeRole(u: UserListItem): boolean {
-    const role = this.auth.currentUser()?.role;
-    if (role !== 'owner' && role !== 'admin') return false;
+    const role = this.auth.currentUser()?.role ?? '';
+    if (!isPrivilegedRole(role)) return false;
     if (u.id === this.auth.currentUser()?.id) return false;
     if (u.role === 'owner' && role !== 'owner') return false;
     return true;
   }
 
   roleClass(role: string): string {
-    switch (role) {
-      case 'owner':
-        return 'bg-accent-orange/10 text-accent-orange';
-      case 'admin':
-        return 'bg-accent-cyan/10 text-accent-cyan';
-      default:
-        return 'bg-slate-100 dark:bg-navy-600 text-slate-500 dark:text-slate-400';
-    }
+    return getRoleBadgeClasses(role);
   }
 
   ngOnInit() {

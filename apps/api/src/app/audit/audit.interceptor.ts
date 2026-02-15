@@ -3,6 +3,7 @@ import {
   NestInterceptor,
   ExecutionContext,
   CallHandler,
+  Logger,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
@@ -12,6 +13,8 @@ import { AuditService } from './audit.service';
 
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
+  private readonly logger = new Logger(AuditInterceptor.name);
+
   constructor(
     private reflector: Reflector,
     private auditService: AuditService
@@ -42,7 +45,7 @@ export class AuditInterceptor implements NestInterceptor {
             resource,
             metadata
           )
-          .catch(() => { /* audit log is best-effort */ });
+          .catch((err) => this.logger.warn(`Audit log failed for ${action}: ${err.message}`));
       })
     );
   }

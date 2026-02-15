@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { AuditService, AuditLogEntry } from '../../core/audit.service';
+import { AuditService } from '../../core/audit.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme.service';
 
@@ -72,7 +72,7 @@ import { ThemeService } from '../../core/theme.service';
 
       <!-- Content -->
       <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
-        @if (loading) {
+        @if (loading()) {
           <div class="flex items-center justify-center py-20">
             <div class="flex items-center gap-3 text-slate-400 dark:text-slate-500">
               <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -82,16 +82,16 @@ import { ThemeService } from '../../core/theme.service';
               <span class="text-sm font-medium">Loading audit log...</span>
             </div>
           </div>
-        } @else if (error) {
+        } @else if (error()) {
           <div class="flex items-center gap-2 px-4 py-3 rounded-xl
                       bg-red-50 text-red-600 border border-red-200
                       dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
             </svg>
-            <span class="text-sm font-medium">{{ error }}</span>
+            <span class="text-sm font-medium">{{ error() }}</span>
           </div>
-        } @else if (logs.length === 0) {
+        } @else if (logs().length === 0) {
           <div class="text-center py-16">
             <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4
                         bg-slate-100 dark:bg-navy-700">
@@ -105,7 +105,7 @@ import { ThemeService } from '../../core/theme.service';
           <!-- Log count -->
           <div class="flex items-center gap-2 mb-4 animate-fade-in">
             <span class="font-display text-xl font-bold text-slate-800 dark:text-slate-100">
-              {{ logs.length }}
+              {{ logs().length }}
             </span>
             <span class="text-xs uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Entries
@@ -141,7 +141,7 @@ import { ThemeService } from '../../core/theme.service';
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-navy-600">
-                  @for (entry of logs; track entry.id; let i = $index) {
+                  @for (entry of logs(); track entry.id; let i = $index) {
                     <tr class="transition-colors
                                hover:bg-slate-50 dark:hover:bg-navy-700/30"
                         [class.animate-slide-up]="i < 20"
@@ -180,21 +180,12 @@ export class AuditPageComponent implements OnInit {
   auditSvc = inject(AuditService);
   auth = inject(AuthService);
   theme = inject(ThemeService);
-  logs: AuditLogEntry[] = [];
-  loading = true;
-  error = '';
+  logs = this.auditSvc.logs;
+  loading = this.auditSvc.loading;
+  error = this.auditSvc.error;
 
   ngOnInit() {
-    this.auditSvc.getLogs().subscribe({
-      next: (logs) => {
-        this.logs = logs;
-        this.loading = false;
-      },
-      error: (err) => {
-        this.error = err.error?.message || 'Failed to load audit log';
-        this.loading = false;
-      },
-    });
+    this.auditSvc.loadLogs();
   }
 
   getActionClasses(action: string): string {

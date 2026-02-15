@@ -2,7 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuditLogEntity } from '../../entities/audit-log.entity';
-import { JwtPayload, UserRole } from '@turbovets-stms/data';
+import { JwtPayload, isPrivilegedRole } from '@turbovets-stms/data';
+
+const AUDIT_LOG_QUERY_LIMIT = 100;
 
 @Injectable()
 export class AuditService {
@@ -29,13 +31,13 @@ export class AuditService {
   }
 
   async findAll(user: JwtPayload): Promise<AuditLogEntity[]> {
-    if (user.role !== UserRole.Owner && user.role !== UserRole.Admin) {
+    if (!isPrivilegedRole(user.role)) {
       return [];
     }
     return this.auditRepo.find({
       where: { organizationId: user.organizationId },
       order: { timestamp: 'DESC' },
-      take: 100,
+      take: AUDIT_LOG_QUERY_LIMIT,
     });
   }
 }

@@ -4,6 +4,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { Task, TaskStatus, TasksService } from '../../core/tasks.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { isPrivilegedRole } from '@turbovets-stms/data';
 
 @Component({
   selector: 'app-task-card',
@@ -131,8 +132,7 @@ export class TaskCardComponent {
   editTitle = '';
 
   get canEdit(): boolean {
-    const role = this.auth.currentUser()?.role;
-    return role === 'owner' || role === 'admin';
+    return isPrivilegedRole(this.auth.currentUser()?.role ?? '');
   }
 
   get categoryClasses(): string {

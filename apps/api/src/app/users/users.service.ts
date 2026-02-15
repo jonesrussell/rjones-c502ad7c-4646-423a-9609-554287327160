@@ -2,7 +2,7 @@ import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/commo
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { UserEntity } from '../../entities/user.entity';
-import { UpdateUserRoleDto, JwtPayload, UserRole } from '@turbovets-stms/data';
+import { UpdateUserRoleDto, JwtPayload, UserRole, isPrivilegedRole } from '@turbovets-stms/data';
 import { OrganizationScopeService } from '../organization/organization-scope.service';
 
 @Injectable()
@@ -27,7 +27,7 @@ export class UsersService {
     dto: UpdateUserRoleDto,
     currentUser: JwtPayload
   ): Promise<{ id: string; email: string; organizationId: string; role: string; createdAt: Date }> {
-    if (currentUser.role !== UserRole.Owner && currentUser.role !== UserRole.Admin) {
+    if (!isPrivilegedRole(currentUser.role)) {
       throw new ForbiddenException('Insufficient permissions');
     }
     if (dto.role === UserRole.Owner && currentUser.role !== UserRole.Owner) {

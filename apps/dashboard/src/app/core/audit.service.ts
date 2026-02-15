@@ -1,6 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface AuditLogEntry {
@@ -16,8 +15,26 @@ export interface AuditLogEntry {
 @Injectable({ providedIn: 'root' })
 export class AuditService {
   private http = inject(HttpClient);
+  private logsSignal = signal<AuditLogEntry[]>([]);
+  private loadingSignal = signal(false);
+  private errorSignal = signal('');
 
-  getLogs(): Observable<AuditLogEntry[]> {
-    return this.http.get<AuditLogEntry[]>(environment.apiUrl + '/audit-log');
+  logs = this.logsSignal.asReadonly();
+  loading = this.loadingSignal.asReadonly();
+  error = this.errorSignal.asReadonly();
+
+  loadLogs() {
+    this.loadingSignal.set(true);
+    this.errorSignal.set('');
+    this.http.get<AuditLogEntry[]>(environment.apiUrl + '/audit-log').subscribe({
+      next: (logs) => {
+        this.logsSignal.set(logs);
+        this.loadingSignal.set(false);
+      },
+      error: (err) => {
+        this.errorSignal.set(err.error?.message || 'Failed to load audit log');
+        this.loadingSignal.set(false);
+      },
+    });
   }
 }

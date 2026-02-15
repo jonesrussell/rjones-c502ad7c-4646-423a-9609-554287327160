@@ -7,6 +7,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme.service';
 import { TaskCardComponent } from './task-card.component';
 import { TaskFormComponent } from './task-form.component';
+import { isPrivilegedRole } from '@turbovets-stms/data';
+import { getRoleBadgeClasses } from '../../core/role-utils';
 
 @Component({
   selector: 'app-tasks-page',
@@ -402,26 +404,14 @@ export class TasksPageComponent implements OnInit {
   categoryFilter = signal<string>('');
   showShortcuts = signal(false);
 
-  showAuditLink = () => {
-    const role = this.auth.currentUser()?.role ?? '';
-    return role === 'owner' || role === 'admin';
-  };
+  showAuditLink = () => isPrivilegedRole(this.auth.currentUser()?.role ?? '');
 
   get canCreateTask(): boolean {
-    const role = this.auth.currentUser()?.role;
-    return role === 'owner' || role === 'admin';
+    return isPrivilegedRole(this.auth.currentUser()?.role ?? '');
   }
 
   get roleBadgeClasses(): string {
-    const role = this.auth.currentUser()?.role;
-    switch (role) {
-      case 'owner':
-        return 'bg-accent-orange/10 text-accent-orange dark:bg-accent-orange/15 dark:text-accent-orange';
-      case 'admin':
-        return 'bg-accent-cyan/10 text-accent-cyan-dim dark:bg-accent-cyan/15 dark:text-accent-cyan';
-      default:
-        return 'bg-slate-100 text-slate-500 dark:bg-navy-600 dark:text-slate-400';
-    }
+    return getRoleBadgeClasses(this.auth.currentUser()?.role);
   }
 
   private filteredTasks = computed(() => {
