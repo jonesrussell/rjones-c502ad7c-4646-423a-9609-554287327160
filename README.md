@@ -274,7 +274,7 @@ npx nx test dashboard
 |---------|-------|-------------|
 | api | 11 | Auth service unit tests; Tasks controller integration (CRUD, RBAC, org scoping); Audit controller integration (role-based access) |
 | auth | 7 | RBAC permission resolution (role inheritance, permission checks per role) |
-| dashboard | 16 | App component; Login component (form validation, auth flow, error handling); Tasks service (HTTP CRUD, signal state management) |
+| dashboard | 35 | App component; Login component (form validation, auth flow, error handling); Tasks service (HTTP CRUD, signal state management); Task card component (role-based edit/delete visibility, drag handle, saveEdit behavior); Tasks page component (form visibility, empty state, keyboard shortcuts by role) |
 
 ---
 

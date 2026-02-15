@@ -1,10 +1,9 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TaskCardComponent } from './task-card.component';
 import { TasksService } from '../../core/tasks.service';
 import { AuthService } from '../../core/auth/auth.service';
 import type { Task } from '@turbovets-stms/data';
+import { of } from 'rxjs';
 
 const mockTask: Task = {
   id: '1',
@@ -27,16 +26,19 @@ describe('TaskCardComponent', () => {
   let fixture: ComponentFixture<TaskCardComponent>;
   let component: TaskCardComponent;
   let authMock: { currentUser: jest.Mock };
+  let tasksMock: { update: jest.Mock; delete: jest.Mock };
 
   beforeEach(async () => {
     authMock = createAuthMock('admin');
+    tasksMock = {
+      update: jest.fn().mockReturnValue(of(mockTask)),
+      delete: jest.fn().mockReturnValue(of(undefined)),
+    };
 
     await TestBed.configureTestingModule({
       imports: [TaskCardComponent],
       providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        TasksService,
+        { provide: TasksService, useValue: tasksMock },
         { provide: AuthService, useValue: authMock },
       ],
     }).compileComponents();
@@ -46,7 +48,7 @@ describe('TaskCardComponent', () => {
     authMock.currentUser.mockReturnValue({ role, email: 'test@test.com' });
     fixture = TestBed.createComponent(TaskCardComponent);
     component = fixture.componentInstance;
-    component.task = mockTask;
+    component.task = { ...mockTask };
     fixture.detectChanges();
   }
 
@@ -105,6 +107,55 @@ describe('TaskCardComponent', () => {
     it('should have canEdit false when role is viewer', () => {
       createFixture('viewer');
       expect(component.canEdit).toBe(false);
+    });
+  });
+
+  describe('saveEdit', () => {
+    beforeEach(() => {
+      createFixture('admin');
+      jest.spyOn(component.updated, 'emit');
+    });
+
+    it('should call update and emit updated when title changes', () => {
+      component.editTitle = 'New title';
+      component.editing = true;
+
+      component.saveEdit();
+
+      expect(tasksMock.update).toHaveBeenCalledWith('1', { title: 'New title' });
+      expect(component.updated.emit).toHaveBeenCalled();
+      expect(component.editing).toBe(false);
+    });
+
+    it('should trim whitespace from edited title', () => {
+      component.editTitle = '  Trimmed title  ';
+      component.editing = true;
+
+      component.saveEdit();
+
+      expect(tasksMock.update).toHaveBeenCalledWith('1', { title: 'Trimmed title' });
+    });
+
+    it('should not call update when title is empty', () => {
+      component.editTitle = '   ';
+      component.editing = true;
+
+      component.saveEdit();
+
+      expect(tasksMock.update).not.toHaveBeenCalled();
+      expect(component.updated.emit).not.toHaveBeenCalled();
+      expect(component.editing).toBe(false);
+    });
+
+    it('should not call update when title is unchanged', () => {
+      component.editTitle = 'Test task';
+      component.editing = true;
+
+      component.saveEdit();
+
+      expect(tasksMock.update).not.toHaveBeenCalled();
+      expect(component.updated.emit).not.toHaveBeenCalled();
+      expect(component.editing).toBe(false);
     });
   });
 });
