@@ -11,6 +11,9 @@ const USER_KEY = 'user';
 
 export type { User };
 
+/**
+ * Authentication: login, register, logout, current user and token (Signals). Token and user stored in localStorage; auth interceptor attaches Bearer token to requests.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
@@ -32,6 +35,7 @@ export class AuthService {
     return raw ? JSON.parse(raw) : null;
   }
 
+  /** POST /auth/login; on success stores token and user in localStorage and signals. */
   login(email: string, password: string) {
     return this.http
       .post<AuthResponseDto>(`${environment.apiUrl}/auth/login`, { email, password })
@@ -45,6 +49,7 @@ export class AuthService {
       );
   }
 
+  /** POST /auth/register; on success stores token and user. */
   register(email: string, password: string) {
     return this.http
       .post<AuthResponseDto>(`${environment.apiUrl}/auth/register`, { email, password })
@@ -58,6 +63,7 @@ export class AuthService {
       );
   }
 
+  /** Clear token and user, navigate to /login. */
   logout() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -66,10 +72,12 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
+  /** Current JWT (for auth interceptor). */
   getToken(): string | null {
     return this.tokenSignal();
   }
 
+  /** PATCH /auth/me; updates stored user on success. */
   updateProfile(data: { email?: string; password?: string; currentPassword?: string }) {
     return this.http
       .patch<User>(`${environment.apiUrl}/auth/me`, data)

@@ -10,10 +10,14 @@ import { hasPermission } from '../role-inheritance';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
 import { JwtPayload, UserRole } from '@turbovets-stms/data';
 
+/**
+ * Guard that allows access only when the request user's role has all permissions required by @RequirePermissions() on the handler/controller.
+ */
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
+  /** Reads PERMISSIONS_KEY from handler/class; if set, ensures user.role has every listed permission via hasPermission(). */
   canActivate(context: ExecutionContext): boolean {
     const requiredPermissions = this.reflector.getAllAndOverride<Permission[]>(
       PERMISSIONS_KEY,

@@ -7,12 +7,16 @@ import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { IS_PUBLIC_KEY } from './public.decorator';
 
+/**
+ * Global JWT guard: validates Bearer token on all routes unless the handler or controller is marked @Public() (e.g. login, register).
+ */
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
   constructor(private reflector: Reflector) {
     super();
   }
 
+  /** Skip JWT check when @Public() is set; otherwise delegate to Passport JWT strategy. */
   canActivate(context: ExecutionContext) {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
@@ -22,6 +26,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     return super.canActivate(context);
   }
 
+  /** On missing/invalid token or strategy error, throw UnauthorizedException; otherwise return user payload. */
   handleRequest<TUser = unknown>(
     err: unknown,
     user: unknown,

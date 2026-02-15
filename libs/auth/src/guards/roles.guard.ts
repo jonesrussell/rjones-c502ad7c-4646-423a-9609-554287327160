@@ -9,10 +9,14 @@ import { UserRole } from '../roles.enum';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { JwtPayload } from '@turbovets-stms/data';
 
+/**
+ * Guard that allows access only when the request user's role is in the list specified by @Roles() on the handler/controller.
+ */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
+  /** Reads ROLES_KEY from handler/class; if set, ensures user.role is in the list. */
   canActivate(context: ExecutionContext): boolean {
     const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(
       ROLES_KEY,

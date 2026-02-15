@@ -9,6 +9,9 @@ import { AuthResponseDto } from '@turbovets-stms/data';
 import { LoginDto, RegisterDto, UpdateProfileDto } from '@turbovets-stms/data';
 import { OrganizationEntity } from '../../entities/organization.entity';
 
+/**
+ * Authentication: validate credentials, login (JWT), register, profile update. Uses bcrypt and JWT.
+ */
 @Injectable()
 export class AuthService {
   constructor(
@@ -19,6 +22,12 @@ export class AuthService {
     private jwtService: JwtService
   ) {}
 
+  /**
+   * Validate email/password against stored hash. Used by login and (indirectly) by JWT strategy.
+   * @param email - User email
+   * @param password - Plain password
+   * @returns User entity or null if invalid
+   */
   async validateUser(email: string, password: string): Promise<UserEntity | null> {
     const user = await this.userRepo.findOne({ where: { email } });
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
@@ -27,6 +36,11 @@ export class AuthService {
     return user;
   }
 
+  /**
+   * Login: validate credentials and return JWT plus user info. Throws UnauthorizedException on invalid credentials.
+   * @param dto - email, password
+   * @returns access_token and user
+   */
   async login(dto: LoginDto): Promise<AuthResponseDto> {
     const user = await this.validateUser(dto.email, dto.password);
     if (!user) {
@@ -51,10 +65,17 @@ export class AuthService {
     };
   }
 
+  /** Find user by ID. Used by JWT strategy and other services. */
   async findById(id: string): Promise<UserEntity | null> {
     return this.userRepo.findOne({ where: { id } });
   }
 
+  /**
+   * Update current user email and/or password. Requires currentPassword when changing password.
+   * @param userId - Current user ID
+   * @param dto - Optional email, password, currentPassword
+   * @returns Updated user shape (no password)
+   */
   async updateProfile(
     userId: string,
     dto: UpdateProfileDto
@@ -84,6 +105,11 @@ export class AuthService {
     };
   }
 
+  /**
+   * Register new user (Viewer role, root org). Throws ConflictException if email exists.
+   * @param dto - email, password
+   * @returns access_token and user
+   */
   async register(dto: RegisterDto): Promise<AuthResponseDto> {
     const existing = await this.userRepo.findOne({ where: { email: dto.email } });
     if (existing) {

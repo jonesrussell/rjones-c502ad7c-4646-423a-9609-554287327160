@@ -8,6 +8,9 @@ import type { Task, CreateTaskDto } from '@turbovets-stms/data';
 export type { Task };
 export { TaskStatus, TaskCategory };
 
+/**
+ * Task CRUD and reorder. State in Signals (tasks, loading); all mutations update local state on success.
+ */
 @Injectable({ providedIn: 'root' })
 export class TasksService {
   private tasksSignal = signal<Task[]>([]);
@@ -19,6 +22,7 @@ export class TasksService {
   private http = inject(HttpClient);
   private api = environment.apiUrl + '/tasks';
 
+  /** GET /tasks; populates tasks signal. */
   loadTasks() {
     this.loadingSignal.set(true);
     this.http.get<Task[]>(this.api).subscribe({
@@ -30,6 +34,7 @@ export class TasksService {
     });
   }
 
+  /** POST /tasks; appends task to state on success. */
   create(dto: CreateTaskDto) {
     return this.http.post<Task>(this.api, dto).pipe(
       tap((task) =>
@@ -40,6 +45,7 @@ export class TasksService {
     );
   }
 
+  /** PUT /tasks/:id; updates task in state on success. */
   update(id: string, dto: Partial<CreateTaskDto>) {
     return this.http.put<Task>(this.api + '/' + id, dto).pipe(
       tap((updated) =>
@@ -50,12 +56,14 @@ export class TasksService {
     );
   }
 
+  /** DELETE /tasks/:id; removes task from state on success. */
   delete(id: string) {
     return this.http.delete(this.api + '/' + id).pipe(
       tap(() => this.tasksSignal.update((t) => t.filter((x) => x.id !== id)))
     );
   }
 
+  /** PUT /tasks/:id with sortOrder for drag reorder. */
   reorder(id: string, sortOrder: number) {
     return this.http.put<Task>(this.api + '/' + id, { sortOrder }).pipe(
       tap((updated) =>

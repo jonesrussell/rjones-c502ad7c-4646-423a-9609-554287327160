@@ -11,6 +11,10 @@ import { tap } from 'rxjs/operators';
 import { AUDIT_ACTION_KEY } from '@turbovets-stms/auth';
 import { AuditService } from './audit.service';
 
+/**
+ * Global interceptor: after successful handler execution, logs the action to AuditService when the handler has @AuditAction.
+ * Uses request user and controller name to build resource; optional resourceId from params.
+ */
 @Injectable()
 export class AuditInterceptor implements NestInterceptor {
   private readonly logger = new Logger(AuditInterceptor.name);
@@ -20,6 +24,7 @@ export class AuditInterceptor implements NestInterceptor {
     private auditService: AuditService
   ) {}
 
+  /** If handler has @AuditAction, log to audit after response; otherwise pass through. */
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const action = this.reflector.get<string>(
       AUDIT_ACTION_KEY,

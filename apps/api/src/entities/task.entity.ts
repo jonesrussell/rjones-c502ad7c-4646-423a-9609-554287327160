@@ -11,6 +11,7 @@ import { TaskStatus, TaskCategory } from '@turbovets-stms/data';
 import { UserEntity } from './user.entity';
 import { OrganizationEntity } from './organization.entity';
 
+/** Task: title, status, category, sortOrder; belongs to a user and an organization. */
 @Entity('tasks')
 export class TaskEntity {
   @PrimaryGeneratedColumn('uuid')

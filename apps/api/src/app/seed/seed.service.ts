@@ -7,6 +7,9 @@ import { UserEntity } from '../../entities/user.entity';
 import { TaskEntity } from '../../entities/task.entity';
 import { UserRole, TaskStatus, TaskCategory } from '@turbovets-stms/data';
 
+/**
+ * Seeds the database on module init if not already seeded: root and child orgs, demo users (owner/admin/viewer/admin2), and sample tasks.
+ */
 @Injectable()
 export class SeedService implements OnModuleInit {
   constructor(
@@ -22,6 +25,7 @@ export class SeedService implements OnModuleInit {
     await this.seed();
   }
 
+  /** Create root/child orgs, demo users, and sample tasks when tables are empty. Idempotent (skips if already present). */
   async seed() {
     let rootOrg = await this.orgRepo.findOne({ where: { name: 'Root Org' } });
     if (!rootOrg) {

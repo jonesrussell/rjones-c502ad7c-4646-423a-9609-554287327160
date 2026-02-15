@@ -4,6 +4,9 @@ import { Repository } from 'typeorm';
 import { OrganizationEntity } from '../../entities/organization.entity';
 import { JwtPayload, UserRole } from '@turbovets-stms/data';
 
+/**
+ * Resolves which organization IDs a user can access: Viewer sees only their org; Admin/Owner see their org plus direct children (2-level hierarchy).
+ */
 @Injectable()
 export class OrganizationScopeService {
   constructor(
@@ -11,6 +14,11 @@ export class OrganizationScopeService {
     private orgRepo: Repository<OrganizationEntity>
   ) {}
 
+  /**
+   * Returns organization IDs the user is allowed to see (for task and user listing scope).
+   * @param user - JWT payload with role and organizationId
+   * @returns Array of org UUIDs (single for Viewer; own + child orgs for Admin/Owner)
+   */
   async getAccessibleOrgIdsForUser(user: JwtPayload): Promise<string[]> {
     if (user.role === UserRole.Viewer) {
       return [user.organizationId];

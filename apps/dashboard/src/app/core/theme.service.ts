@@ -2,6 +2,9 @@ import { Injectable, signal } from '@angular/core';
 
 const THEME_KEY = 'theme';
 
+/**
+ * Dark/light theme. Persists to localStorage; applies class to document; falls back to prefers-color-scheme.
+ */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private darkSignal = signal<boolean>(this.getStoredPreference());
@@ -12,6 +15,7 @@ export class ThemeService {
     this.applyTheme(this.darkSignal());
   }
 
+  /** Toggle dark mode and persist. */
   toggle() {
     const next = !this.darkSignal();
     this.darkSignal.set(next);
@@ -19,6 +23,7 @@ export class ThemeService {
     localStorage.setItem(THEME_KEY, next ? 'dark' : 'light');
   }
 
+  /** Read from localStorage or matchMedia. */
   private getStoredPreference(): boolean {
     const stored = localStorage.getItem(THEME_KEY);
     if (stored) return stored === 'dark';

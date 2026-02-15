@@ -12,6 +12,9 @@ export interface AuditLogEntry {
   timestamp: string;
 }
 
+/**
+ * Fetches audit log from GET /audit-log (Owner/Admin only). State: logs, loading, error (Signals).
+ */
 @Injectable({ providedIn: 'root' })
 export class AuditService {
   private http = inject(HttpClient);
@@ -23,6 +26,7 @@ export class AuditService {
   loading = this.loadingSignal.asReadonly();
   error = this.errorSignal.asReadonly();
 
+  /** GET /audit-log; populates logs signal or sets error. */
   loadLogs() {
     this.loadingSignal.set(true);
     this.errorSignal.set('');

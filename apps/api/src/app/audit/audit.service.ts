@@ -6,6 +6,9 @@ import { JwtPayload, isPrivilegedRole } from '@turbovets-stms/data';
 
 const AUDIT_LOG_QUERY_LIMIT = 100;
 
+/**
+ * Persists and retrieves audit log entries. Used by AuditInterceptor for @AuditAction and by AuditController for GET /audit-log.
+ */
 @Injectable()
 export class AuditService {
   constructor(
@@ -13,6 +16,14 @@ export class AuditService {
     private auditRepo: Repository<AuditLogEntity>
   ) {}
 
+  /**
+   * Append an audit log entry (action, resource, optional metadata). Non-blocking from the interceptor's perspective.
+   * @param userId - Acting user ID
+   * @param organizationId - Organization context
+   * @param action - Action name (e.g. task:create)
+   * @param resource - Resource type (e.g. tasks)
+   * @param metadata - Optional JSON or string detail
+   */
   async log(
     userId: string,
     organizationId: string,
@@ -30,6 +41,11 @@ export class AuditService {
     await this.auditRepo.save(entry);
   }
 
+  /**
+   * List audit logs for the user's organization. Returns empty array for non-privileged roles.
+   * @param user - JWT payload
+   * @returns Up to AUDIT_LOG_QUERY_LIMIT entries, newest first
+   */
   async findAll(user: JwtPayload): Promise<AuditLogEntity[]> {
     if (!isPrivilegedRole(user.role)) {
       return [];

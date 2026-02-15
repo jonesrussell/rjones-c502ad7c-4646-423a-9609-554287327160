@@ -1,3 +1,4 @@
+/** Permission strings used with @RequirePermissions and PermissionsGuard. */
 export enum Permission {
   TaskCreate = 'task:create',
   TaskRead = 'task:read',

@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 
+/** Audit log entry: who (userId), which org, action, resource, optional metadata, timestamp. */
 @Entity('audit_logs')
 export class AuditLogEntity {
   @PrimaryGeneratedColumn('uuid')

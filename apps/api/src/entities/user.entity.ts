@@ -10,6 +10,7 @@ import {
 import { UserRole } from '@turbovets-stms/data';
 import { OrganizationEntity } from './organization.entity';
 
+/** User account: email, hashed password, organization, and role (Owner/Admin/Viewer). */
 @Entity('users')
 export class UserEntity {
   @PrimaryGeneratedColumn('uuid')

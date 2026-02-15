@@ -1,6 +1,8 @@
 # Secure Task Management System
 
-A role-based task management system built with NX monorepo, NestJS backend, and Angular frontend. Features a Kanban board with cross-column drag-and-drop, real-time completion stats, keyboard shortcuts, and a military command center–inspired design system.
+A role-based task management system built with NX monorepo, NestJS backend, and Angular frontend.
+
+**Repository name (challenge spec):** Per the assessment, the repository should be named `rjones-<uuid>`. Recommended name: `rjones-c502ad7c-4646-423a-9609-554287327160`. To rename: change the repository name in your host (GitHub/GitLab) under **Settings → General → Repository name**; then update your local remote: `git remote set-url origin <new-url>`. Features a Kanban board with cross-column drag-and-drop, real-time completion stats, keyboard shortcuts, and a military command center–inspired design system.
 
 ## Setup Instructions
 
@@ -173,9 +175,9 @@ erDiagram
 
 | Role | Permissions |
 |------|-------------|
-| Owner | task:create, task:read, task:update, task:delete, audit:read |
-| Admin | Same as Owner |
-| Viewer | task:read only |
+| Owner | task:create, task:read, task:update, task:delete, audit:read, org:create, org:read, user:read, user:role_update |
+| Admin | Same as Owner except org:create (cannot create organizations) |
+| Viewer | task:read, org:read only |
 
 ### Organization Scoping
 
@@ -253,6 +255,23 @@ Request → JwtAuthGuard (skip if @Public) → PermissionsGuard/RolesGuard → C
   "category": "work",
   "sortOrder": 0
 }
+```
+
+**GET /api/tasks response (array of tasks):**
+
+```json
+[
+  {
+    "id": "uuid",
+    "title": "My task",
+    "status": "todo",
+    "category": "work",
+    "sortOrder": 0,
+    "userId": "uuid",
+    "organizationId": "uuid",
+    "createdAt": "2025-02-14T12:00:00.000Z"
+  }
+]
 ```
 
 ### Audit Log
