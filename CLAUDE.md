@@ -57,7 +57,7 @@ Request → JwtAuthGuard (skip if @Public) → PermissionsGuard/RolesGuard → C
 
 ### Roles
 
-Owner and Admin have full permissions (task:create/read/update/delete, audit:read). Viewer has task:read only. Permission mappings are in `libs/auth/src/role-inheritance.ts`.
+Owner has all permissions (task CRUD, audit:read, org:create, org:read, user:read, user:role_update). Admin has all except org:create. Viewer has task:read and org:read. Permission mappings are in `libs/auth/src/role-inheritance.ts`.
 
 ### Frontend state
 
@@ -94,7 +94,7 @@ export { User };  // when User is an interface
 
 ### Backend: TypeORM entities
 
-Entities in `apps/api/src/entities/`. UUIDs for PKs. Enums stored as `type: 'text'`. SQLite with `synchronize: true`.
+Entities in `apps/api/src/entities/`. UUIDs for PKs. Enums stored as `type: 'text'`. SQLite with `synchronize: false`; schema managed via TypeORM migrations in `apps/api/src/migrations/`. Soft deletes via `@DeleteDateColumn()` on all entities.
 
 ### Frontend: supertest imports
 

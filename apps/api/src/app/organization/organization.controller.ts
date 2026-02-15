@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { RequirePermissions, PermissionsGuard } from '@turbovets-stms/auth';
+import { RequirePermissions, PermissionsGuard, AuditAction } from '@turbovets-stms/auth';
 import { Permission } from '@turbovets-stms/data';
 import { OrganizationService } from './organization.service';
 import { User } from '../auth/user.decorator';
@@ -20,6 +20,7 @@ export class OrganizationController {
 
   @Post()
   @RequirePermissions(Permission.OrgCreate)
+  @AuditAction('org:create')
   create(@Body() dto: CreateOrganizationDto, @User() user: JwtPayload) {
     return this.orgService.create(dto, user);
   }

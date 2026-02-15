@@ -58,7 +58,7 @@ export class AuthService {
   async updateProfile(
     userId: string,
     dto: UpdateProfileDto
-  ): Promise<{ id: string; email: string; organizationId: string; role: string; createdAt: Date }> {
+  ): Promise<{ id: string; email: string; organizationId: string; role: UserRole; createdAt: Date }> {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new UnauthorizedException('User not found');
     if (dto.email !== undefined) {
@@ -79,7 +79,7 @@ export class AuthService {
       id: saved.id,
       email: saved.email,
       organizationId: saved.organizationId,
-      role: saved.role as string,
+      role: saved.role as UserRole,
       createdAt: saved.createdAt,
     };
   }

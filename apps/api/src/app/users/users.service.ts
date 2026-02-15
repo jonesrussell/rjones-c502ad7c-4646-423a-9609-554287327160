@@ -27,6 +27,12 @@ export class UsersService {
     dto: UpdateUserRoleDto,
     currentUser: JwtPayload
   ): Promise<{ id: string; email: string; organizationId: string; role: string; createdAt: Date }> {
+    if (currentUser.role !== UserRole.Owner && currentUser.role !== UserRole.Admin) {
+      throw new ForbiddenException('Insufficient permissions');
+    }
+    if (dto.role === UserRole.Owner && currentUser.role !== UserRole.Owner) {
+      throw new ForbiddenException('Only Owners can assign the Owner role');
+    }
     const accessibleIds = await this.orgScope.getAccessibleOrgIdsForUser(currentUser);
     const target = await this.userRepo.findOne({ where: { id } });
     if (!target) throw new NotFoundException('User not found');
@@ -40,9 +46,6 @@ export class UsersService {
       if (ownerCount <= 1) {
         throw new ForbiddenException('Cannot demote the last Owner');
       }
-    }
-    if (currentUser.role !== UserRole.Owner && currentUser.role !== UserRole.Admin) {
-      throw new ForbiddenException('Insufficient permissions');
     }
     target.role = dto.role;
     const saved = await this.userRepo.save(target);

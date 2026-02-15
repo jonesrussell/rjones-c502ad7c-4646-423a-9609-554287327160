@@ -1,6 +1,6 @@
 import { Controller, Get, Patch, Param, Body, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { RequirePermissions, PermissionsGuard } from '@turbovets-stms/auth';
+import { RequirePermissions, PermissionsGuard, AuditAction } from '@turbovets-stms/auth';
 import { Permission } from '@turbovets-stms/data';
 import { UsersService } from './users.service';
 import { User } from '../auth/user.decorator';
@@ -19,6 +19,7 @@ export class UsersController {
 
   @Patch(':id/role')
   @RequirePermissions(Permission.UserRoleUpdate)
+  @AuditAction('user:role_update')
   updateRole(
     @Param('id') id: string,
     @Body() dto: UpdateUserRoleDto,

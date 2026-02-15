@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 @Injectable()
 export class HealthService {
+  private readonly logger = new Logger(HealthService.name);
+
   constructor(private readonly dataSource: DataSource) {}
 
   liveness(): { status: string } {
@@ -18,10 +20,8 @@ export class HealthService {
       await this.dataSource.query('SELECT 1');
       return { status: 'ok' };
     } catch (err) {
-      return {
-        status: 'degraded',
-        database: err instanceof Error ? err.message : 'unknown',
-      };
+      this.logger.error('Readiness check failed', err instanceof Error ? err.stack : String(err));
+      return { status: 'degraded', database: 'unavailable' };
     }
   }
 }

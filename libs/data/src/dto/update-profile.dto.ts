@@ -1,4 +1,4 @@
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsOptional, IsString, MinLength, MaxLength, ValidateIf } from 'class-validator';
 
 export class UpdateProfileDto {
   @IsOptional()
@@ -8,10 +8,10 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsString()
   @MinLength(8, { message: 'Password must be at least 8 characters' })
+  @MaxLength(128)
   password?: string;
 
-  @IsOptional()
+  @ValidateIf((o) => o.password !== undefined)
   @IsString()
-  @MinLength(8)
   currentPassword?: string;
 }
