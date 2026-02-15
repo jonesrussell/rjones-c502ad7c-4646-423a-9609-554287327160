@@ -38,21 +38,29 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
               </div>
             </div>
 
-            <!-- Right controls -->
+            <!-- Right controls: identity → nav → filter → actions -->
             <div class="flex items-center gap-2 sm:gap-3">
-              <!-- Category filter -->
-              <select
-                [value]="categoryFilter()"
-                (change)="categoryFilter.set($any($event.target).value)"
-                class="px-2.5 py-1.5 rounded-lg text-xs outline-none transition-all cursor-pointer
-                       bg-slate-100 border border-slate-200 text-slate-600
-                       dark:bg-navy-700/50 dark:border-navy-500 dark:text-slate-300"
-              >
-                <option value="">All categories</option>
-                <option value="work">Work</option>
-                <option value="personal">Personal</option>
-              </select>
+              <!-- Identity & context (Orgs, email, role) -->
+              <div class="flex items-center gap-2 pr-2 border-r border-slate-200 dark:border-navy-600">
+                @if (auth.currentUser()?.role === 'owner') {
+                  <a routerLink="/settings/organizations"
+                     class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-colors
+                            text-slate-500 hover:text-slate-700 hover:bg-slate-100
+                            dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700">
+                    Orgs
+                  </a>
+                }
+                <a routerLink="/settings/profile" class="hidden sm:inline text-xs font-mono
+                               text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                  {{ auth.currentUser()?.email }}
+                </a>
+                <span class="hidden sm:inline text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded
+                             {{ roleBadgeClasses }}">
+                  {{ auth.currentUser()?.role }}
+                </span>
+              </div>
 
+              <!-- Admin nav (Users, Audit) -->
               @if (showAuditLink()) {
                 <a routerLink="/settings/users"
                    class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-colors
@@ -71,44 +79,38 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
                 </a>
               }
 
-              <!-- Theme toggle -->
-              <button
-                (click)="theme.toggle()"
-                class="p-1.5 rounded-lg transition-all duration-200
-                       text-slate-400 hover:text-slate-600 hover:bg-slate-100
-                       dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700"
-                [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+              <!-- Task filter -->
+              <select
+                [value]="categoryFilter()"
+                (change)="categoryFilter.set($any($event.target).value)"
+                class="px-2.5 py-1.5 rounded-lg text-xs outline-none transition-all cursor-pointer
+                       bg-slate-100 border border-slate-200 text-slate-600
+                       dark:bg-navy-700/50 dark:border-navy-500 dark:text-slate-300"
               >
-                @if (theme.isDark()) {
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
-                  </svg>
-                } @else {
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-                  </svg>
-                }
-              </button>
+                <option value="">All categories</option>
+                <option value="work">Work</option>
+                <option value="personal">Personal</option>
+              </select>
 
-              <!-- User & Orgs (side by side) -->
-              <div class="flex items-center gap-2 pl-2 border-l
-                          border-slate-200 dark:border-navy-600">
-                @if (auth.currentUser()?.role === 'owner') {
-                  <a routerLink="/settings/organizations"
-                     class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-colors
-                            text-slate-500 hover:text-slate-700 hover:bg-slate-100
-                            dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700">
-                    Orgs
-                  </a>
-                }
-                <a routerLink="/settings/profile" class="hidden sm:inline text-xs font-mono
-                               text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
-                  {{ auth.currentUser()?.email }}
-                </a>
-                <span class="hidden sm:inline text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded
-                             {{ roleBadgeClasses }}">
-                  {{ auth.currentUser()?.role }}
-                </span>
+              <!-- Actions (theme, logout) -->
+              <div class="flex items-center gap-1 pl-2 border-l border-slate-200 dark:border-navy-600">
+                <button
+                  (click)="theme.toggle()"
+                  class="p-1.5 rounded-lg transition-all duration-200
+                         text-slate-400 hover:text-slate-600 hover:bg-slate-100
+                         dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700"
+                  [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+                >
+                  @if (theme.isDark()) {
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+                    </svg>
+                  } @else {
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                    </svg>
+                  }
+                </button>
                 <button
                   (click)="auth.logout()"
                   class="p-1.5 rounded-lg transition-colors
