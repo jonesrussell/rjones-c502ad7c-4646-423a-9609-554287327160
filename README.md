@@ -1,6 +1,6 @@
 # Secure Task Management System
 
-A role-based task management system built with NX monorepo, NestJS backend, and Angular frontend.
+A role-based task management system built with NX monorepo, NestJS backend, and Angular frontend. Features a Kanban board with cross-column drag-and-drop, real-time completion stats, keyboard shortcuts, and a military command center–inspired design system.
 
 ## Setup Instructions
 
@@ -55,15 +55,27 @@ npx nx serve api          # Backend only
 npx nx serve dashboard    # Frontend only
 ```
 
-### Seed Users
+### Seed Data
 
-On first run, the API seeds:
+On first run, the API automatically seeds organizations, users, and 17 realistic tasks distributed across all roles and statuses. Delete `data/sqlite.db` and restart the API to re-seed.
 
-| Email | Password | Role |
-|-------|----------|------|
-| owner@example.com | owner123 | Owner |
-| admin@example.com | admin123 | Admin |
-| viewer@example.com | viewer123 | Viewer |
+**Users:**
+
+| Email | Password | Role | Organization |
+|-------|----------|------|-------------|
+| owner@example.com | owner123 | Owner | Root Org |
+| admin@example.com | admin123 | Admin | Root Org |
+| viewer@example.com | viewer123 | Viewer | Root Org |
+| admin2@example.com | admin123 | Admin | Child Org |
+
+**RBAC Demo — what each role sees:**
+
+| Login as | Visible Tasks | Capabilities |
+|----------|---------------|-------------|
+| Owner | 17 (Root Org + Child Org) | Full CRUD, audit log, all org scoping |
+| Admin | 17 (Root Org + Child Org) | Full CRUD, audit log |
+| Viewer | 12 (Root Org only) | Read-only — no create/edit/delete, no audit log |
+| Admin2 | 5 (Child Org only) | Full CRUD, audit log, scoped to Child Org |
 
 ---
 
@@ -100,7 +112,7 @@ erDiagram
     Organization ||--o{ Organization : "parent-child"
     Task }o--|| Organization : "scoped to"
     AuditLog }o--|| User : "logged by"
-    
+
     User {
         uuid id PK
         string email
@@ -109,13 +121,13 @@ erDiagram
         enum role
         timestamp createdAt
     }
-    
+
     Organization {
         uuid id PK
         uuid parentId FK
         string name
     }
-    
+
     Task {
         uuid id PK
         string title
@@ -126,7 +138,7 @@ erDiagram
         uuid organizationId FK
         timestamp createdAt
     }
-    
+
     AuditLog {
         uuid id PK
         uuid userId FK
@@ -163,7 +175,7 @@ erDiagram
   - Viewer: only their organization
   - Admin/Owner: their org + child orgs
 - All task queries filter by `organizationId IN accessibleOrgIds`
-- Single-resource access (PUT/DELETE) validates task belongs to user’s org scope before allowing the operation
+- Single-resource access (PUT/DELETE) validates task belongs to user's org scope before allowing the operation
 
 ### JWT Authentication
 
@@ -261,18 +273,42 @@ npx nx test dashboard
 | Project | Tests | Description |
 |---------|-------|-------------|
 | api | 11 | Auth service unit tests; Tasks controller integration (CRUD, RBAC, org scoping); Audit controller integration (role-based access) |
-| auth | 2 | RBAC permission resolution |
+| auth | 7 | RBAC permission resolution (role inheritance, permission checks per role) |
 | dashboard | 16 | App component; Login component (form validation, auth flow, error handling); Tasks service (HTTP CRUD, signal state management) |
 
 ---
 
 ## Frontend Features
 
-- **Filtering:** Filter tasks by status (Todo / In Progress / Done) and category (Work / Personal)
-- **Sorting:** Sort tasks by manual order (drag-and-drop), title (A-Z), creation date (newest first), or status
-- **Drag-and-drop reorder:** CDK drag-drop for manual task ordering (disabled when a non-manual sort is active)
-- **Dark mode:** Toggle between light and dark themes; persists preference in `localStorage`, falls back to system `prefers-color-scheme`
-- **Audit log:** Accessible to Owner and Admin roles via the Audit Log link in the header
+### Kanban Board
+Tasks are organized into three columns — **Todo**, **In Progress**, and **Done** — with drag-and-drop between columns to change status. Dragging within a column reorders tasks. Each column shows a live count badge.
+
+### Task Completion Visualization
+A stats bar displays total task count, an animated gradient progress bar showing completion percentage, and color-coded status dot counters (amber=todo, cyan=active, green=done).
+
+### Keyboard Shortcuts
+| Key | Action |
+|-----|--------|
+| `N` | Focus new task input |
+| `T` | Toggle dark/light theme |
+| `?` | Show/hide shortcuts panel |
+| `Esc` | Close modal |
+
+### Dark / Light Mode
+Toggle between themes; preference persists in `localStorage` and falls back to system `prefers-color-scheme`. Dark mode features a military command center aesthetic with navy backgrounds, cyan accents, scan-line animations, and glow effects.
+
+### Design System
+- **Typography**: Rajdhani (headings), Outfit (body), JetBrains Mono (data/timestamps)
+- **Colors**: Navy palette (950–400), cyan/orange accents, emerald/amber/red status colors
+- **Effects**: Grid texture backgrounds, glassmorphism headers, staggered entrance animations, drag placeholder styling, glow-on-hover cards
+
+### Additional UI Features
+- **Demo credential buttons** on login (one-click fill for Owner/Admin/Viewer)
+- **Role badge** in header (color-coded by role)
+- **Category filter** across the kanban board
+- **Color-coded audit log** with action-type badges (create=green, update=cyan, delete=red)
+- **Responsive layout** — columns stack on mobile, 3-across on desktop
+- **Accessible** — ARIA labels, focus management, keyboard navigation
 
 ---
 
