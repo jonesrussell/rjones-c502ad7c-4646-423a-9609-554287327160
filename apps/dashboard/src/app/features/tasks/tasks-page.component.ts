@@ -173,7 +173,7 @@ import { TaskFormComponent } from './task-form.component';
           <!-- New task form -->
           @if (canCreateTask) {
             <div class="animate-slide-up" style="animation-delay: 100ms; opacity: 0">
-              <app-task-form #taskForm (created)="tasksSvc.loadTasks()" />
+              <app-task-form #taskForm />
             </div>
           }
         </div>
@@ -220,8 +220,6 @@ import { TaskFormComponent } from './task-form.component';
                   <div class="animate-slide-up" [style.animation-delay.ms]="i * 40" style="opacity: 0">
                     <app-task-card
                       [task]="task"
-                      (updated)="tasksSvc.loadTasks()"
-                      (deleted)="tasksSvc.loadTasks()"
                     />
                   </div>
                 }
@@ -258,8 +256,6 @@ import { TaskFormComponent } from './task-form.component';
                   <div class="animate-slide-up" [style.animation-delay.ms]="i * 40 + 80" style="opacity: 0">
                     <app-task-card
                       [task]="task"
-                      (updated)="tasksSvc.loadTasks()"
-                      (deleted)="tasksSvc.loadTasks()"
                     />
                   </div>
                 }
@@ -296,8 +292,6 @@ import { TaskFormComponent } from './task-form.component';
                   <div class="animate-slide-up" [style.animation-delay.ms]="i * 40 + 160" style="opacity: 0">
                     <app-task-card
                       [task]="task"
-                      (updated)="tasksSvc.loadTasks()"
-                      (deleted)="tasksSvc.loadTasks()"
                     />
                   </div>
                 }
