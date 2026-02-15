@@ -1,0 +1,46 @@
+import { UserRole } from '@turbovets-stms/data';
+import { getEffectivePermissions, hasPermission } from './role-inheritance';
+import { Permission } from './permissions.enum';
+
+describe('role-inheritance', () => {
+  describe('getEffectivePermissions', () => {
+    it('Owner should have all permissions', () => {
+      const perms = getEffectivePermissions(UserRole.Owner);
+      expect(perms).toContain(Permission.TaskCreate);
+      expect(perms).toContain(Permission.TaskRead);
+      expect(perms).toContain(Permission.TaskUpdate);
+      expect(perms).toContain(Permission.TaskDelete);
+      expect(perms).toContain(Permission.AuditLogRead);
+    });
+
+    it('Admin should have task and audit permissions', () => {
+      const perms = getEffectivePermissions(UserRole.Admin);
+      expect(perms).toContain(Permission.TaskCreate);
+      expect(perms).toContain(Permission.TaskDelete);
+      expect(perms).toContain(Permission.AuditLogRead);
+    });
+
+    it('Viewer should only have TaskRead', () => {
+      const perms = getEffectivePermissions(UserRole.Viewer);
+      expect(perms).toEqual([Permission.TaskRead]);
+    });
+  });
+
+  describe('hasPermission', () => {
+    it('Viewer cannot create tasks', () => {
+      expect(hasPermission(UserRole.Viewer, Permission.TaskCreate)).toBe(false);
+    });
+
+    it('Viewer can read tasks', () => {
+      expect(hasPermission(UserRole.Viewer, Permission.TaskRead)).toBe(true);
+    });
+
+    it('Admin can delete tasks', () => {
+      expect(hasPermission(UserRole.Admin, Permission.TaskDelete)).toBe(true);
+    });
+
+    it('Admin can access audit log', () => {
+      expect(hasPermission(UserRole.Admin, Permission.AuditLogRead)).toBe(true);
+    });
+  });
+});
