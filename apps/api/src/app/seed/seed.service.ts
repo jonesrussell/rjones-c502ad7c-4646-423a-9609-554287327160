@@ -4,7 +4,8 @@ import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { OrganizationEntity } from '../../entities/organization.entity';
 import { UserEntity } from '../../entities/user.entity';
-import { UserRole } from '@turbovets-stms/data';
+import { TaskEntity } from '../../entities/task.entity';
+import { UserRole, TaskStatus, TaskCategory } from '@turbovets-stms/data';
 
 @Injectable()
 export class SeedService implements OnModuleInit {
@@ -12,7 +13,9 @@ export class SeedService implements OnModuleInit {
     @InjectRepository(OrganizationEntity)
     private orgRepo: Repository<OrganizationEntity>,
     @InjectRepository(UserEntity)
-    private userRepo: Repository<UserEntity>
+    private userRepo: Repository<UserEntity>,
+    @InjectRepository(TaskEntity)
+    private taskRepo: Repository<TaskEntity>
   ) {}
 
   async onModuleInit() {
@@ -35,7 +38,7 @@ export class SeedService implements OnModuleInit {
       childOrg = await this.orgRepo.save(childOrg);
     }
 
-    const users = [
+    const userDefs = [
       {
         email: 'owner@example.com',
         password: 'owner123',
@@ -62,18 +65,65 @@ export class SeedService implements OnModuleInit {
       },
     ];
 
-    for (const u of users) {
-      const existing = await this.userRepo.findOne({ where: { email: u.email } });
+    const savedUsers: Record<string, UserEntity> = {};
+    for (const u of userDefs) {
+      let existing = await this.userRepo.findOne({ where: { email: u.email } });
       if (!existing) {
         const hash = await bcrypt.hash(u.password, 10);
-        const user = this.userRepo.create({
+        existing = this.userRepo.create({
           email: u.email,
           passwordHash: hash,
           organizationId: u.orgId,
           role: u.role,
         });
-        await this.userRepo.save(user);
+        existing = await this.userRepo.save(existing);
       }
+      savedUsers[u.email] = existing;
+    }
+
+    // Seed tasks if none exist
+    const taskCount = await this.taskRepo.count();
+    if (taskCount > 0) return;
+
+    const owner = savedUsers['owner@example.com'];
+    const admin = savedUsers['admin@example.com'];
+    const viewer = savedUsers['viewer@example.com'];
+    const admin2 = savedUsers['admin2@example.com'];
+
+    // Root Org tasks — created by different users to show RBAC visibility
+    const rootOrgTasks = [
+      // Owner-created tasks across all statuses
+      { title: 'Define RBAC permission matrix', status: TaskStatus.Done, category: TaskCategory.Work, sortOrder: 0, userId: owner.id, organizationId: rootOrg.id },
+      { title: 'Set up JWT authentication flow', status: TaskStatus.Done, category: TaskCategory.Work, sortOrder: 1, userId: owner.id, organizationId: rootOrg.id },
+      { title: 'Configure CI/CD pipeline', status: TaskStatus.InProgress, category: TaskCategory.Work, sortOrder: 2, userId: owner.id, organizationId: rootOrg.id },
+      { title: 'Draft security audit checklist', status: TaskStatus.Todo, category: TaskCategory.Work, sortOrder: 3, userId: owner.id, organizationId: rootOrg.id },
+
+      // Admin-created tasks
+      { title: 'Implement organization scoping middleware', status: TaskStatus.Done, category: TaskCategory.Work, sortOrder: 4, userId: admin.id, organizationId: rootOrg.id },
+      { title: 'Write integration tests for task CRUD', status: TaskStatus.Done, category: TaskCategory.Work, sortOrder: 5, userId: admin.id, organizationId: rootOrg.id },
+      { title: 'Add audit logging interceptor', status: TaskStatus.InProgress, category: TaskCategory.Work, sortOrder: 6, userId: admin.id, organizationId: rootOrg.id },
+      { title: 'Review pull request #42', status: TaskStatus.Todo, category: TaskCategory.Work, sortOrder: 7, userId: admin.id, organizationId: rootOrg.id },
+      { title: 'Update API documentation', status: TaskStatus.Todo, category: TaskCategory.Work, sortOrder: 8, userId: admin.id, organizationId: rootOrg.id },
+
+      // Viewer-created tasks (viewer can only read, but tasks seeded as if they exist)
+      { title: 'Read onboarding materials', status: TaskStatus.Done, category: TaskCategory.Personal, sortOrder: 9, userId: viewer.id, organizationId: rootOrg.id },
+      { title: 'Complete compliance training', status: TaskStatus.InProgress, category: TaskCategory.Personal, sortOrder: 10, userId: viewer.id, organizationId: rootOrg.id },
+      { title: 'Submit timesheet for Q4', status: TaskStatus.Todo, category: TaskCategory.Personal, sortOrder: 11, userId: viewer.id, organizationId: rootOrg.id },
+    ];
+
+    // Child Org tasks — only visible to admin2 and root org Owner/Admin
+    const childOrgTasks = [
+      { title: 'Deploy staging environment', status: TaskStatus.Done, category: TaskCategory.Work, sortOrder: 0, userId: admin2.id, organizationId: childOrg.id },
+      { title: 'Migrate legacy user data', status: TaskStatus.InProgress, category: TaskCategory.Work, sortOrder: 1, userId: admin2.id, organizationId: childOrg.id },
+      { title: 'Set up monitoring dashboards', status: TaskStatus.InProgress, category: TaskCategory.Work, sortOrder: 2, userId: admin2.id, organizationId: childOrg.id },
+      { title: 'Schedule load testing', status: TaskStatus.Todo, category: TaskCategory.Work, sortOrder: 3, userId: admin2.id, organizationId: childOrg.id },
+      { title: 'Renew SSL certificates', status: TaskStatus.Todo, category: TaskCategory.Personal, sortOrder: 4, userId: admin2.id, organizationId: childOrg.id },
+    ];
+
+    const allTasks = [...rootOrgTasks, ...childOrgTasks];
+    for (const t of allTasks) {
+      const task = this.taskRepo.create(t);
+      await this.taskRepo.save(task);
     }
   }
 }
