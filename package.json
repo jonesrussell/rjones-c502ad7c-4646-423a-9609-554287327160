@@ -6,7 +6,9 @@
     "dev": "npx nx run-many -t serve -p api,dashboard",
     "build": "npx nx run-many -t build",
     "test": "npx nx run-many -t test",
-    "lint": "npx nx run-many -t lint"
+    "lint": "npx nx run-many -t lint",
+    "typecheck": "npx nx run-many -t typecheck",
+    "ci": "npx nx run-many -t lint typecheck test build"
   },
   "private": true,
   "dependencies": {

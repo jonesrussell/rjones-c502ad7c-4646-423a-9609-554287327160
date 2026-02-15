@@ -8,7 +8,7 @@ import { AuthService } from '../../core/auth/auth.service';
 describe('LoginComponent', () => {
   let fixture: ComponentFixture<LoginComponent>;
   let component: LoginComponent;
-  let authService: jest.Mocked<Pick<AuthService, 'login'>>;
+  let authService: { login: jest.Mock };
   let router: Router;
 
   beforeEach(async () => {

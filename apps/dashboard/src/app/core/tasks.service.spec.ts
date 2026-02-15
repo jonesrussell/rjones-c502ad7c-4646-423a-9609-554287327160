@@ -3,20 +3,19 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 import { TasksService } from './tasks.service';
 import { environment } from '../../environments/environment';
-import type { Task } from '@turbovets-stms/data';
+import { type Task, TaskStatus, TaskCategory } from '@turbovets-stms/data';
 
 const API = environment.apiUrl + '/tasks';
 
 const mockTask: Task = {
   id: '1',
   title: 'Test task',
-  status: 'todo',
-  category: 'work',
+  status: TaskStatus.Todo,
+  category: TaskCategory.Work,
   sortOrder: 0,
   organizationId: 'org-1',
-  createdById: 'user-1',
-  createdAt: new Date().toISOString() as unknown as Date,
-  updatedAt: new Date().toISOString() as unknown as Date,
+  userId: 'user-1',
+  createdAt: new Date(),
 };
 
 describe('TasksService', () => {
