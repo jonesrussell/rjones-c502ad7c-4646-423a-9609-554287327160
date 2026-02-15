@@ -23,7 +23,7 @@ Copy `.env.example` to `.env` and configure:
 cp .env.example .env
 ```
 
-Required variables:
+**Backend** (`.env`, read by the API at runtime):
 
 | Variable | Description | Default |
 |----------|-------------|---------|
@@ -31,25 +31,29 @@ Required variables:
 | DATABASE_PATH | SQLite database file path | `./data/sqlite.db` |
 | PORT | API server port | `3000` |
 
+**Frontend** (compile-time, in `apps/dashboard/src/environments/`):
+
+| Variable | File | Default |
+|----------|------|---------|
+| apiUrl | `environment.ts` | `http://localhost:3000/api` |
+| apiUrl | `environment.prod.ts` | `/api` |
+
+The dashboard dev server runs on port 4200 (configured in `apps/dashboard/project.json`).
+
 ### Run Applications
 
-**Backend API:**
-
 ```bash
-npx nx serve api
+npm run dev    # Starts both API and dashboard
 ```
 
-API runs at `http://localhost:3000/api`
+API runs at `http://localhost:3000/api`, dashboard at `http://localhost:4200`.
 
-**Frontend Dashboard:**
+Or individually:
 
 ```bash
-npx nx serve dashboard
+npx nx serve api          # Backend only
+npx nx serve dashboard    # Frontend only
 ```
-
-Dashboard runs at `http://localhost:4200`
-
-**Run both** (in separate terminals or use `nx run-many -t serve -p api,dashboard`).
 
 ### Seed Users
 
@@ -242,16 +246,13 @@ Request → JwtAuthGuard (skip if @Public) → PermissionsGuard/RolesGuard → C
 ## Running Tests
 
 ```bash
-# All tests
-npx nx run-many -t test
+npm test              # All tests
+npm run lint          # All linting
+npm run build         # All builds
 
-# Backend (Jest + supertest integration tests)
+# Individual projects
 npx nx test api
-
-# Auth lib (RBAC logic)
 npx nx test auth
-
-# Frontend (Jest + jest-preset-angular)
 npx nx test dashboard
 ```
 
