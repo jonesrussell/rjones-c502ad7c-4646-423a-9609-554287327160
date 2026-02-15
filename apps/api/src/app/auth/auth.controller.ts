@@ -37,19 +37,14 @@ export class AuthController {
   }
 
   /**
-   * Current user from JWT payload. Requires valid JWT.
+   * Current user with organizationName. Requires valid JWT. Use on app load to refresh stored user.
    * @param payload - Injected by JWT guard
-   * @returns { id, email, organizationId, role }
+   * @returns Full user shape including organizationName
    */
   @Get('me')
   @UseGuards(AuthGuard('jwt'))
   me(@User() payload: JwtPayload) {
-    return {
-      id: payload.sub,
-      email: payload.email,
-      organizationId: payload.organizationId,
-      role: payload.role,
-    };
+    return this.authService.getCurrentUser(payload.sub);
   }
 
   /**

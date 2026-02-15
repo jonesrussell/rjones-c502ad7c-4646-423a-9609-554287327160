@@ -53,12 +53,17 @@ export class AuthService {
       role: user.role as UserRole,
     };
     const access_token = this.jwtService.sign(payload);
+    const org = await this.orgRepo.findOne({
+      where: { id: user.organizationId },
+      select: ['name'],
+    });
     return {
       access_token,
       user: {
         id: user.id,
         email: user.email,
         organizationId: user.organizationId,
+        organizationName: org?.name ?? '',
         role: user.role as UserRole,
         createdAt: user.createdAt,
       },
@@ -71,6 +76,26 @@ export class AuthService {
   }
 
   /**
+   * Return current user with organizationName for GET /auth/me (e.g. dashboard refresh on load).
+   */
+  async getCurrentUser(userId: string): Promise<{ id: string; email: string; organizationId: string; organizationName: string; role: UserRole; createdAt: Date }> {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException('User not found');
+    const org = await this.orgRepo.findOne({
+      where: { id: user.organizationId },
+      select: ['name'],
+    });
+    return {
+      id: user.id,
+      email: user.email,
+      organizationId: user.organizationId,
+      organizationName: org?.name ?? '',
+      role: user.role as UserRole,
+      createdAt: user.createdAt,
+    };
+  }
+
+  /**
    * Update current user email and/or password. Requires currentPassword when changing password.
    * @param userId - Current user ID
    * @param dto - Optional email, password, currentPassword
@@ -79,7 +104,7 @@ export class AuthService {
   async updateProfile(
     userId: string,
     dto: UpdateProfileDto
-  ): Promise<{ id: string; email: string; organizationId: string; role: UserRole; createdAt: Date }> {
+  ): Promise<{ id: string; email: string; organizationId: string; organizationName: string; role: UserRole; createdAt: Date }> {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new UnauthorizedException('User not found');
     if (dto.email !== undefined) {
@@ -96,10 +121,15 @@ export class AuthService {
       user.passwordHash = await argon2.hash(dto.password);
     }
     const saved = await this.userRepo.save(user);
+    const org = await this.orgRepo.findOne({
+      where: { id: saved.organizationId },
+      select: ['name'],
+    });
     return {
       id: saved.id,
       email: saved.email,
       organizationId: saved.organizationId,
+      organizationName: org?.name ?? '',
       role: saved.role as UserRole,
       createdAt: saved.createdAt,
     };
@@ -141,6 +171,7 @@ export class AuthService {
         id: saved.id,
         email: saved.email,
         organizationId: saved.organizationId,
+        organizationName: rootOrg.name,
         role: saved.role as UserRole,
         createdAt: saved.createdAt,
       },

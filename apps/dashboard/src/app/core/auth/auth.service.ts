@@ -1,7 +1,8 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs';
+import { tap, catchError, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 import type { User, AuthResponseDto } from '@turbovets-stms/data';
@@ -87,5 +88,23 @@ export class AuthService {
           this.userSignal.set(user);
         })
       );
+  }
+
+  /**
+   * GET /auth/me; refresh stored user (e.g. organizationName) when app loads with existing session.
+   * Call from APP_INITIALIZER. No-op if no token; on error leaves stored user unchanged.
+   */
+  refreshUser(): Promise<void> {
+    const token = this.getStoredToken();
+    if (!token) return Promise.resolve();
+    return firstValueFrom(
+      this.http.get<User>(`${environment.apiUrl}/auth/me`).pipe(
+        tap((user) => {
+          localStorage.setItem(USER_KEY, JSON.stringify(user));
+          this.userSignal.set(user);
+        }),
+        catchError(() => of(undefined))
+      )
+    ).then(() => undefined);
   }
 }

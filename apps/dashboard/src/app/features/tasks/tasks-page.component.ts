@@ -40,7 +40,7 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
 
             <!-- Right controls: identity → nav → filter → actions -->
             <div class="flex items-center gap-2 sm:gap-3">
-              <!-- Identity & context (Orgs, email, role) -->
+              <!-- Identity & context (Orgs, org name, email, role) -->
               <div class="flex items-center gap-2 pr-2 border-r border-slate-200 dark:border-navy-600">
                 @if (auth.currentUser()?.role === 'owner') {
                   <a routerLink="/settings/organizations"
@@ -49,6 +49,13 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
                             dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700">
                     Orgs
                   </a>
+                }
+                @if (auth.currentUser()?.organizationName) {
+                  <span class="hidden sm:inline text-xs font-medium text-slate-600 dark:text-slate-300" title="Current organization">
+                    {{ auth.currentUser()?.organizationName }}
+                  </span>
+                } @else if (auth.currentUser()) {
+                  <span class="hidden sm:inline text-xs text-slate-400 dark:text-slate-500" title="Current organization">—</span>
                 }
                 <a routerLink="/settings/profile" class="hidden sm:inline text-xs font-mono
                                text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
