@@ -28,7 +28,7 @@ Use this as your narration script and run sheet for the submission video (up to 
 ## 3. Authentication (≈2 min)
 
 - There is **no mock auth**. We use **real JWT authentication**.
-- **Login:** user submits email and password to `POST /api/auth/login`. The backend validates with bcrypt and returns an **access_token** and user object.
+- **Login:** user submits email and password to `POST /api/auth/login`. The backend validates with Argon2 and returns an **access_token** and user object.
 - The frontend stores the token in **localStorage** and sends **Authorization: Bearer &lt;token&gt;** on **every** API request via an HTTP interceptor.
 - On the backend, a **global JwtAuthGuard** protects all routes. Routes that must be public (login, register) are marked with **@Public()** so the guard skips JWT validation there.
 - If the server returns **401**, the frontend clears the token and redirects to login.

@@ -34,7 +34,7 @@ npm run ci                                # lint + typecheck + test + build
 
 NX monorepo with four projects:
 
-- **apps/api** — NestJS backend (TypeORM + SQLite, Passport JWT, bcrypt)
+- **apps/api** — NestJS backend (TypeORM + SQLite, Passport JWT, argon2)
 - **apps/dashboard** — Angular 21 standalone frontend (Signals, TailwindCSS, CDK drag-drop)
 - **libs/data** — Shared TypeScript interfaces, DTOs, enums (consumed by both apps)
 - **libs/auth** — NestJS RBAC guards, decorators, permission resolution (consumed by API only)
@@ -98,11 +98,10 @@ Entities in `apps/api/src/entities/`. UUIDs for PKs. Enums stored as `type: 'tex
 
 ### Frontend: supertest imports
 
-The API uses `esModuleInterop: true`. Use default imports for supertest and bcrypt in test files:
+The API uses `esModuleInterop: true`. Use default import for supertest in test files:
 
 ```typescript
 import request from 'supertest';  // not: import * as request
-import bcrypt from 'bcrypt';      // not: import * as bcrypt
 ```
 
 ### Frontend: zoneless Angular testing

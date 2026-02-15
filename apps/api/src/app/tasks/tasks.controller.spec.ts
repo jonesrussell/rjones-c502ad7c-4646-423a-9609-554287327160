@@ -4,7 +4,7 @@ import request from 'supertest';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
-import bcrypt from 'bcrypt';
+import * as argon2 from 'argon2';
 import { Repository } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
@@ -70,7 +70,7 @@ describe('TasksController (integration)', () => {
     childOrgId = childOrg.id;
 
     // Seed users
-    const hash = await bcrypt.hash('password', 10);
+    const hash = await argon2.hash('password');
     await userRepo.save([
       userRepo.create({
         email: 'owner@test.com',

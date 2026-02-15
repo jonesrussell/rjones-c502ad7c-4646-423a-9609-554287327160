@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/co
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import * as bcrypt from 'bcrypt';
+import * as argon2 from 'argon2';
 import { UserEntity } from '../../entities/user.entity';
 import { JwtPayload, UserRole } from '@turbovets-stms/data';
 import { AuthResponseDto } from '@turbovets-stms/data';
@@ -10,7 +10,7 @@ import { LoginDto, RegisterDto, UpdateProfileDto } from '@turbovets-stms/data';
 import { OrganizationEntity } from '../../entities/organization.entity';
 
 /**
- * Authentication: validate credentials, login (JWT), register, profile update. Uses bcrypt and JWT.
+ * Authentication: validate credentials, login (JWT), register, profile update. Uses Argon2 and JWT.
  */
 @Injectable()
 export class AuthService {
@@ -30,7 +30,7 @@ export class AuthService {
    */
   async validateUser(email: string, password: string): Promise<UserEntity | null> {
     const user = await this.userRepo.findOne({ where: { email } });
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    if (!user || !(await argon2.verify(user.passwordHash, password))) {
       return null;
     }
     return user;
@@ -90,10 +90,10 @@ export class AuthService {
       user.email = dto.email;
     }
     if (dto.password !== undefined) {
-      if (!dto.currentPassword || !(await bcrypt.compare(dto.currentPassword, user.passwordHash))) {
+      if (!dto.currentPassword || !(await argon2.verify(user.passwordHash, dto.currentPassword))) {
         throw new UnauthorizedException('Current password is required and must be correct');
       }
-      user.passwordHash = await bcrypt.hash(dto.password, 10);
+      user.passwordHash = await argon2.hash(dto.password);
     }
     const saved = await this.userRepo.save(user);
     return {
@@ -120,7 +120,7 @@ export class AuthService {
       rootOrg = this.orgRepo.create({ name: 'Root Org', parentId: null });
       rootOrg = await this.orgRepo.save(rootOrg);
     }
-    const hash = await bcrypt.hash(dto.password, 10);
+    const hash = await argon2.hash(dto.password);
     const user = this.userRepo.create({
       email: dto.email,
       passwordHash: hash,

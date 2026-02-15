@@ -1,7 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import * as bcrypt from 'bcrypt';
+import * as argon2 from 'argon2';
 import { OrganizationEntity } from '../../entities/organization.entity';
 import { UserEntity } from '../../entities/user.entity';
 import { TaskEntity } from '../../entities/task.entity';
@@ -73,7 +73,7 @@ export class SeedService implements OnModuleInit {
     for (const u of userDefs) {
       let existing = await this.userRepo.findOne({ where: { email: u.email } });
       if (!existing) {
-        const hash = await bcrypt.hash(u.password, 10);
+        const hash = await argon2.hash(u.password);
         existing = this.userRepo.create({
           email: u.email,
           passwordHash: hash,

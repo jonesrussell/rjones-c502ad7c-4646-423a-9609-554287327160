@@ -351,7 +351,7 @@ Toggle between themes; preference persists in `localStorage` and falls back to s
 
 ## Tech Stack
 
-- **Backend:** NestJS, TypeORM, SQLite, Passport JWT, bcrypt, class-validator
+- **Backend:** NestJS, TypeORM, SQLite, Passport JWT, argon2, class-validator
 - **Frontend:** Angular 21, TailwindCSS, Angular CDK (drag-drop), Angular Signals
 - **Shared:** TypeScript, NX
 - **Testing:** Jest, supertest, jest-preset-angular, HttpTestingController

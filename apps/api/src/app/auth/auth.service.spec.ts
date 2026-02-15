@@ -5,7 +5,7 @@ import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import { UserEntity } from '../../entities/user.entity';
 import { OrganizationEntity } from '../../entities/organization.entity';
-import * as bcrypt from 'bcrypt';
+import * as argon2 from 'argon2';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -44,7 +44,7 @@ describe('AuthService', () => {
   });
 
   it('should return JWT and user on valid login', async () => {
-    const hashed = await bcrypt.hash('owner123', 10);
+    const hashed = await argon2.hash('owner123');
     mockUserRepo.findOne.mockResolvedValue({
       id: 'uid-1',
       email: 'owner@example.com',
