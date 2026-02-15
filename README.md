@@ -1,101 +1,271 @@
-# NxTurbovets
+# Secure Task Management System
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+A role-based task management system built with NX monorepo, NestJS backend, and Angular frontend.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+## Setup Instructions
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/nest?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+### Prerequisites
 
-## Run tasks
+- Node.js 20+
+- npm 9+
 
-To run the dev server for your app, use:
+### Installation
 
-```sh
+```bash
+npm install
+```
+
+### Environment Configuration
+
+Copy `.env.example` to `.env` and configure:
+
+```bash
+cp .env.example .env
+```
+
+Required variables:
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| JWT_SECRET | Secret for signing JWT tokens | (required in production) |
+| DATABASE_PATH | SQLite database file path | `./data/sqlite.db` |
+| PORT | API server port | `3000` |
+
+### Run Applications
+
+**Backend API:**
+
+```bash
 npx nx serve api
 ```
 
-To create a production bundle:
+API runs at `http://localhost:3000/api`
 
-```sh
-npx nx build api
+**Frontend Dashboard:**
+
+```bash
+npx nx serve dashboard
 ```
 
-To see all available targets to run for a project, run:
+Dashboard runs at `http://localhost:4200`
 
-```sh
-npx nx show project api
+**Run both** (in separate terminals or use `nx run-many -t serve -p api,dashboard`).
+
+### Seed Users
+
+On first run, the API seeds:
+
+| Email | Password | Role |
+|-------|----------|------|
+| owner@example.com | owner123 | Owner |
+| admin@example.com | admin123 | Admin |
+| viewer@example.com | viewer123 | Viewer |
+
+---
+
+## Architecture Overview
+
+### NX Monorepo Layout
+
+```
+apps/
+  api/          → NestJS backend (TypeORM, SQLite, JWT)
+  dashboard/    → Angular frontend (TailwindCSS, CDK)
+libs/
+  data/         → Shared TypeScript interfaces, DTOs, enums
+  auth/         → RBAC logic, guards, decorators (NestJS)
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+**Rationale:** `libs/data` provides a single source of truth for types consumed by both API and dashboard. `libs/auth` centralizes RBAC so guards and permission logic can be reused across API modules.
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Shared Libraries
 
-## Add new projects
+- **@turbovets-stms/data**: User, Task, Organization interfaces; CreateTaskDto, LoginDto; Role and Permission enums
+- **@turbovets-stms/auth**: RolesGuard, PermissionsGuard; @Roles, @RequirePermissions, @AuditAction decorators; getEffectivePermissions, hasPermission helpers
 
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
+---
 
-Use the plugin's generator to create new projects.
+## Data Model
 
-To generate a new application, use:
+### Entity Relationship Diagram
 
-```sh
-npx nx g @nx/nest:app demo
+```mermaid
+erDiagram
+    User ||--o{ Task : creates
+    User }o--|| Organization : "belongs to"
+    Organization ||--o{ Organization : "parent-child"
+    Task }o--|| Organization : "scoped to"
+    AuditLog }o--|| User : "logged by"
+    
+    User {
+        uuid id PK
+        string email
+        string passwordHash
+        uuid organizationId FK
+        enum role
+        timestamp createdAt
+    }
+    
+    Organization {
+        uuid id PK
+        uuid parentId FK
+        string name
+    }
+    
+    Task {
+        uuid id PK
+        string title
+        enum status
+        string category
+        int sortOrder
+        uuid userId FK
+        uuid organizationId FK
+        timestamp createdAt
+    }
+    
+    AuditLog {
+        uuid id PK
+        uuid userId FK
+        uuid organizationId FK
+        string action
+        string resource
+        string metadata
+        timestamp timestamp
+    }
 ```
 
-To generate a new library, use:
+### Schema Summary
 
-```sh
-npx nx g @nx/node:lib mylib
+- **Users**: Belong to one Organization; have a Role (Owner, Admin, Viewer)
+- **Organizations**: 2-level hierarchy (root → children)
+- **Tasks**: Scoped to an organization; created by a user; have status (todo, in_progress, done) and category (work, personal)
+- **AuditLog**: Records actions (task:create, task:update, etc.) per user and organization
+
+---
+
+## Access Control Implementation
+
+### Roles and Permissions
+
+| Role | Permissions |
+|------|-------------|
+| Owner | task:create, task:read, task:update, task:delete, audit:read |
+| Admin | Same as Owner |
+| Viewer | task:read only |
+
+### Organization Scoping
+
+- **OrganizationScopeService** returns `getAccessibleOrgIdsForUser(user)`:
+  - Viewer: only their organization
+  - Admin/Owner: their org + child orgs
+- All task queries filter by `organizationId IN accessibleOrgIds`
+- Single-resource access (PUT/DELETE) validates task belongs to user’s org scope before allowing the operation
+
+### JWT Authentication
+
+- Login: `POST /api/auth/login` with email/password returns `{ access_token, user }`
+- JWT payload: `{ sub: userId, email, organizationId, role }`
+- **JwtAuthGuard** is applied globally; `@Public()` decorator skips auth on login
+- Frontend stores token in `localStorage` and sends `Authorization: Bearer <token>` on all API requests
+- 401 responses clear token and redirect to login
+
+### Request Lifecycle
+
+```
+Request → JwtAuthGuard (skip if @Public) → PermissionsGuard/RolesGuard → Controller → AuditInterceptor → Response
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+---
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## API Documentation
 
-## Set up CI!
+### Authentication
 
-### Step 1
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| POST | /api/auth/login | No | Login with email/password |
+| GET | /api/auth/me | JWT | Current user info |
 
-To connect to Nx Cloud, run the following command:
+**Login request:**
 
-```sh
-npx nx connect
+```json
+{
+  "email": "owner@example.com",
+  "password": "owner123"
+}
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+**Login response:**
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "uuid",
+    "email": "owner@example.com",
+    "organizationId": "uuid",
+    "role": "owner",
+    "createdAt": "2025-02-14T..."
+  }
+}
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Tasks
 
-## Install Nx Console
+| Method | Endpoint | Permission | Description |
+|--------|----------|------------|-------------|
+| POST | /api/tasks | task:create | Create task |
+| GET | /api/tasks | task:read | List tasks (org-scoped) |
+| GET | /api/tasks/:id | task:read | Get task by ID |
+| PUT | /api/tasks/:id | task:update | Update task |
+| DELETE | /api/tasks/:id | task:delete | Delete task |
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+**Create task request:**
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```json
+{
+  "title": "My task",
+  "status": "todo",
+  "category": "work",
+  "sortOrder": 0
+}
+```
 
-## Useful links
+### Audit Log
 
-Learn more:
+| Method | Endpoint | Role | Description |
+|--------|----------|------|-------------|
+| GET | /api/audit-log | Owner, Admin | List audit logs (org-scoped) |
 
-- [Learn more about this workspace setup](https://nx.dev/nx-api/nest?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+---
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Running Tests
+
+```bash
+# Backend (Jest)
+npx nx test api
+
+# Auth lib (RBAC logic)
+npx nx test auth
+
+# Frontend
+npx nx test dashboard
+```
+
+---
+
+## Future Considerations
+
+- **JWT storage:** JWTs are stored in `localStorage`. For production: use HTTP-only cookies with CSRF protection and refresh tokens with rotation.
+- **RBAC caching:** Permission checks run per request. For dynamic roles or higher load, add an in-memory or Redis cache keyed by `userId` + `roleVersion`.
+- **Org hierarchy:** Current implementation supports 2-level hierarchy. For deeper trees: use recursive CTE (PostgreSQL) or a closure table.
+- **Advanced role delegation:** Allow Admins to delegate permissions within their org.
+- **Production security:** CSRF protection, rate limiting, security headers, input sanitization.
+
+---
+
+## Tech Stack
+
+- **Backend:** NestJS, TypeORM, SQLite, Passport JWT, bcrypt, class-validator
+- **Frontend:** Angular 21, TailwindCSS, Angular CDK (drag-drop)
+- **Shared:** TypeScript, NX
