@@ -242,15 +242,36 @@ Request → JwtAuthGuard (skip if @Public) → PermissionsGuard/RolesGuard → C
 ## Running Tests
 
 ```bash
-# Backend (Jest)
+# All tests
+npx nx run-many -t test
+
+# Backend (Jest + supertest integration tests)
 npx nx test api
 
 # Auth lib (RBAC logic)
 npx nx test auth
 
-# Frontend
+# Frontend (Jest + jest-preset-angular)
 npx nx test dashboard
 ```
+
+### Test Coverage
+
+| Project | Tests | Description |
+|---------|-------|-------------|
+| api | 11 | Auth service unit tests; Tasks controller integration (CRUD, RBAC, org scoping); Audit controller integration (role-based access) |
+| auth | 2 | RBAC permission resolution |
+| dashboard | 16 | App component; Login component (form validation, auth flow, error handling); Tasks service (HTTP CRUD, signal state management) |
+
+---
+
+## Frontend Features
+
+- **Filtering:** Filter tasks by status (Todo / In Progress / Done) and category (Work / Personal)
+- **Sorting:** Sort tasks by manual order (drag-and-drop), title (A-Z), creation date (newest first), or status
+- **Drag-and-drop reorder:** CDK drag-drop for manual task ordering (disabled when a non-manual sort is active)
+- **Dark mode:** Toggle between light and dark themes; persists preference in `localStorage`, falls back to system `prefers-color-scheme`
+- **Audit log:** Accessible to Owner and Admin roles via the Audit Log link in the header
 
 ---
 
@@ -267,5 +288,6 @@ npx nx test dashboard
 ## Tech Stack
 
 - **Backend:** NestJS, TypeORM, SQLite, Passport JWT, bcrypt, class-validator
-- **Frontend:** Angular 21, TailwindCSS, Angular CDK (drag-drop)
+- **Frontend:** Angular 21, TailwindCSS, Angular CDK (drag-drop), Angular Signals
 - **Shared:** TypeScript, NX
+- **Testing:** Jest, supertest, jest-preset-angular, HttpTestingController
