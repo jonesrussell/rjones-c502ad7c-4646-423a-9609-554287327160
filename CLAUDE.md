@@ -21,6 +21,13 @@ npx nx run-many -t lint                   # All projects
 npx nx run-many -t test                   # All projects
 npx nx test api                           # Single project
 npx nx test dashboard --testPathPattern=login  # Pattern match
+
+# Typecheck
+npx nx run-many -t typecheck              # All projects (tsc --noEmit)
+npx nx typecheck dashboard                # Single project
+
+# CI (all checks)
+npm run ci                                # lint + typecheck + test + build
 ```
 
 ## Architecture
