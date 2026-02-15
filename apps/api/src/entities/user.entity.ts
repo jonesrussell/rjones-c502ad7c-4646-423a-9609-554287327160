@@ -1,0 +1,35 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+} from 'typeorm';
+import { UserRole } from '@turbovets-stms/data';
+import { OrganizationEntity } from './organization.entity';
+
+@Entity('users')
+export class UserEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ unique: true })
+  email: string;
+
+  @Column()
+  passwordHash: string;
+
+  @Column()
+  organizationId: string;
+
+  @ManyToOne(() => OrganizationEntity)
+  @JoinColumn({ name: 'organizationId' })
+  organization: OrganizationEntity;
+
+  @Column({ type: 'text' })
+  role: UserRole;
+
+  @CreateDateColumn()
+  createdAt: Date;
+}

@@ -1,0 +1,46 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  JoinColumn,
+  CreateDateColumn,
+} from 'typeorm';
+import { TaskStatus, TaskCategory } from '@turbovets-stms/data';
+import { UserEntity } from './user.entity';
+import { OrganizationEntity } from './organization.entity';
+
+@Entity('tasks')
+export class TaskEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column()
+  title: string;
+
+  @Column({ type: 'text', default: TaskStatus.Todo })
+  status: TaskStatus;
+
+  @Column({ type: 'text', default: TaskCategory.Work })
+  category: TaskCategory;
+
+  @Column({ type: 'int', default: 0 })
+  sortOrder: number;
+
+  @Column()
+  userId: string;
+
+  @ManyToOne(() => UserEntity)
+  @JoinColumn({ name: 'userId' })
+  user: UserEntity;
+
+  @Column()
+  organizationId: string;
+
+  @ManyToOne(() => OrganizationEntity)
+  @JoinColumn({ name: 'organizationId' })
+  organization: OrganizationEntity;
+
+  @CreateDateColumn()
+  createdAt: Date;
+}
