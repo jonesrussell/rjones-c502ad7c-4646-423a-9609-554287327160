@@ -99,10 +99,4 @@ export class TasksService {
     await this.taskRepo.softDelete(id);
   }
 
-  /** Update task sortOrder for drag-and-drop reordering. */
-  async reorder(id: string, sortOrder: number, user: JwtPayload): Promise<TaskEntity> {
-    const task = await this.findOne(id, user);
-    task.sortOrder = sortOrder;
-    return this.taskRepo.save(task);
-  }
 }

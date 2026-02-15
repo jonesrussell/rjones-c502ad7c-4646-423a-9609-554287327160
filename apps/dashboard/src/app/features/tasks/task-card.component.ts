@@ -17,8 +17,6 @@ import { isPrivilegedRole } from '@turbovets-stms/data';
       cdkDrag
       [cdkDragData]="task"
       [cdkDragDisabled]="!canEdit"
-      [class.cursor-grab]="canEdit"
-      [class.cursor-default]="!canEdit"
       class="group rounded-lg p-3.5 transition-all duration-200
              bg-white border border-slate-200 shadow-card-light hover:shadow-md
              dark:bg-navy-700/60 dark:border-navy-500/50 dark:shadow-card-dark dark:hover:border-accent-cyan/20 dark:hover:shadow-glow-cyan-sm"
@@ -32,10 +30,11 @@ import { isPrivilegedRole } from '@turbovets-stms/data';
 
       <!-- Card content -->
       <div class="flex items-start gap-3">
-        <!-- Drag indicator -->
+        <!-- Drag handle: only this area shows grab cursor and starts drag -->
         @if (canEdit) {
-        <div class="mt-0.5 flex flex-col gap-[3px] opacity-0 group-hover:opacity-40 transition-opacity pt-1"
-             cdkDragHandle>
+        <div class="mt-0.5 flex flex-col gap-[3px] opacity-0 group-hover:opacity-40 transition-opacity pt-1 cursor-grab active:cursor-grabbing shrink-0"
+             cdkDragHandle
+             title="Drag to move">
           <div class="flex gap-[3px]">
             <div class="w-1 h-1 rounded-full bg-current"></div>
             <div class="w-1 h-1 rounded-full bg-current"></div>

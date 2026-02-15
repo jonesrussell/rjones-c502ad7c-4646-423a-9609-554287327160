@@ -114,21 +114,21 @@ describe('TasksService', () => {
     });
   });
 
-  describe('reorder', () => {
-    it('should PUT sortOrder and update task', () => {
-      // Seed a task first
+  describe('applyOptimistic', () => {
+    it('should update task in signal immediately without HTTP call', () => {
+      // Seed tasks
       service.loadTasks();
-      httpMock.expectOne(API).flush([mockTask]);
+      httpMock.expectOne(API).flush([mockTask, { ...mockTask, id: '2', sortOrder: 1 }]);
 
-      const reordered = { ...mockTask, sortOrder: 3 };
-      service.reorder('1', 3).subscribe();
+      service.applyOptimistic('1', { sortOrder: 5 });
 
-      const req = httpMock.expectOne(API + '/1');
-      expect(req.request.method).toBe('PUT');
-      expect(req.request.body).toEqual({ sortOrder: 3 });
-      req.flush(reordered);
+      // No HTTP call made
+      httpMock.expectNone(API + '/1');
 
-      expect(service.tasks()[0].sortOrder).toBe(3);
+      // Signal updated and re-sorted
+      expect(service.tasks()[0].id).toBe('2');
+      expect(service.tasks()[1].id).toBe('1');
+      expect(service.tasks()[1].sortOrder).toBe(5);
     });
   });
 });

@@ -26,7 +26,7 @@ export class TaskEntity {
   @Column({ type: 'text', default: TaskCategory.Work })
   category: TaskCategory;
 
-  @Column({ type: 'int', default: 0 })
+  @Column({ type: 'real', default: 0 })
   sortOrder: number;
 
   @Column()

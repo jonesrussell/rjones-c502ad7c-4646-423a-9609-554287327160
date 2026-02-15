@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsInt, Min } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsNumber } from 'class-validator';
 import { TaskStatus, TaskCategory } from '../interfaces/task.interface';
 
 /** Payload for creating a task. Title required; status, category, sortOrder optional. */
@@ -15,8 +15,7 @@ export class CreateTaskDto {
   category?: TaskCategory;
 
   @IsOptional()
-  @IsInt()
-  @Min(0)
+  @IsNumber()
   sortOrder?: number;
 }
 
@@ -35,7 +34,6 @@ export class UpdateTaskDto {
   category?: TaskCategory;
 
   @IsOptional()
-  @IsInt()
-  @Min(0)
+  @IsNumber()
   sortOrder?: number;
 }

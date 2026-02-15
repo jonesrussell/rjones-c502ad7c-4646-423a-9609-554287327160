@@ -63,14 +63,11 @@ export class TasksService {
     );
   }
 
-  /** PUT /tasks/:id with sortOrder for drag reorder. */
-  reorder(id: string, sortOrder: number) {
-    return this.http.put<Task>(this.api + '/' + id, { sortOrder }).pipe(
-      tap((updated) =>
-        this.tasksSignal.update((t) =>
-          t.map((x) => (x.id === id ? updated : x)).sort((a, b) => a.sortOrder - b.sortOrder)
-        )
-      )
+  /** Apply changes to a task optimistically (before server confirms). */
+  applyOptimistic(id: string, changes: Partial<Task>) {
+    this.tasksSignal.update((tasks) =>
+      tasks.map((t) => (t.id === id ? { ...t, ...changes } : t))
+        .sort((a, b) => a.sortOrder - b.sortOrder)
     );
   }
 }

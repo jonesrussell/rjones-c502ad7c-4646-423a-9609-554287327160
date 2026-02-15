@@ -238,7 +238,9 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
                           column-todo
                           bg-slate-100/50 dark:bg-navy-800/30">
                 @for (task of todoTasks(); track task.id; let i = $index) {
-                  <div class="animate-slide-up" [style.animation-delay.ms]="i * 40" style="opacity: 0">
+                  <div [class.animate-slide-up]="playCardEntryAnimation()"
+                       [style.animation-delay.ms]="playCardEntryAnimation() ? i * 40 : null"
+                       [style.opacity]="playCardEntryAnimation() ? 0 : null">
                     <app-task-card
                       [task]="task"
                     />
@@ -274,7 +276,9 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
                           column-active
                           bg-slate-100/50 dark:bg-navy-800/30">
                 @for (task of inProgressTasks(); track task.id; let i = $index) {
-                  <div class="animate-slide-up" [style.animation-delay.ms]="i * 40 + 80" style="opacity: 0">
+                  <div [class.animate-slide-up]="playCardEntryAnimation()"
+                       [style.animation-delay.ms]="playCardEntryAnimation() ? i * 40 + 80 : null"
+                       [style.opacity]="playCardEntryAnimation() ? 0 : null">
                     <app-task-card
                       [task]="task"
                     />
@@ -310,7 +314,9 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
                           column-done
                           bg-slate-100/50 dark:bg-navy-800/30">
                 @for (task of doneTasks(); track task.id; let i = $index) {
-                  <div class="animate-slide-up" [style.animation-delay.ms]="i * 40 + 160" style="opacity: 0">
+                  <div [class.animate-slide-up]="playCardEntryAnimation()"
+                       [style.animation-delay.ms]="playCardEntryAnimation() ? i * 40 + 160 : null"
+                       [style.opacity]="playCardEntryAnimation() ? 0 : null">
                     <app-task-card
                       [task]="task"
                     />
@@ -405,6 +411,8 @@ export class TasksPageComponent implements OnInit {
 
   categoryFilter = signal<string>('');
   showShortcuts = signal(false);
+  /** Only true for initial load so card stagger runs once; off after so drag/reorder doesn't re-animate. */
+  playCardEntryAnimation = signal(true);
 
   showAuditLink = () => isPrivilegedRole(this.auth.currentUser()?.role ?? '');
 
@@ -454,6 +462,8 @@ export class TasksPageComponent implements OnInit {
 
   ngOnInit() {
     this.tasksSvc.loadTasks();
+    // Disable card entry animation after initial load so drag/reorder doesn't retrigger it.
+    setTimeout(() => this.playCardEntryAnimation.set(false), 800);
   }
 
   onDrop(event: CdkDragDrop<Task[]>, targetStatus: string) {
@@ -465,29 +475,30 @@ export class TasksPageComponent implements OnInit {
     };
 
     if (event.previousContainer !== event.container) {
-      // Moving between columns — update status and sortOrder so task lands at drop index
-      const targetTasks = event.container.data as Task[];
-      const dropIndex = event.currentIndex;
-      const sortOrder = this.computeSortOrderForDrop(targetTasks, dropIndex);
-      this.tasksSvc.update(task.id, { status: targetStatus as TaskStatus, sortOrder }).subscribe({
-        error: handleError,
-      });
+      // Moving between columns — update status and sortOrder so task lands at drop index.
+      // Exclude the moved task from container data (CDK may have already inserted it).
+      const targetTasks = (event.container.data as Task[]).filter((t) => t.id !== task.id);
+      const sortOrder = this.computeSortOrderForDrop(targetTasks, event.currentIndex);
+      const changes = { status: targetStatus as TaskStatus, sortOrder };
+      this.tasksSvc.applyOptimistic(task.id, changes);
+      this.tasksSvc.update(task.id, changes).subscribe({ error: handleError });
     } else if (event.previousIndex !== event.currentIndex) {
-      // Reordering within same column
-      this.tasksSvc.reorder(task.id, event.currentIndex).subscribe({
-        error: handleError,
-      });
+      // Reordering within same column — exclude the moved task and compute proper sortOrder.
+      const columnTasks = (event.container.data as Task[]).filter((t) => t.id !== task.id);
+      const sortOrder = this.computeSortOrderForDrop(columnTasks, event.currentIndex);
+      this.tasksSvc.applyOptimistic(task.id, { sortOrder });
+      this.tasksSvc.update(task.id, { sortOrder }).subscribe({ error: handleError });
     }
   }
 
   /** Compute sortOrder so that a task inserted at dropIndex in the target list stays at that position. */
   private computeSortOrderForDrop(targetTasks: Task[], dropIndex: number): number {
     if (targetTasks.length === 0) return 0;
-    if (dropIndex <= 0) return Math.max(0, targetTasks[0].sortOrder - 1);
+    if (dropIndex <= 0) return targetTasks[0].sortOrder - 1;
     if (dropIndex >= targetTasks.length) return targetTasks[targetTasks.length - 1].sortOrder + 1;
     const prev = targetTasks[dropIndex - 1].sortOrder;
     const next = targetTasks[dropIndex].sortOrder;
-    return Math.floor((prev + next) / 2);
+    return (prev + next) / 2;
   }
 
   @HostListener('document:keydown', ['$event'])
