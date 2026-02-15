@@ -13,6 +13,9 @@ WORKDIR /app
 COPY --from=builder /app/dist/apps/api .
 COPY --from=builder /app/apps/api/config ./config
 
+# Install runtime deps (tslib etc.) from the generated package.json
+RUN npm install --omit=dev
+
 ENV NODE_ENV=production
 EXPOSE 3000
 
