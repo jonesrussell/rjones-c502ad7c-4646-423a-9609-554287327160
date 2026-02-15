@@ -465,8 +465,11 @@ export class TasksPageComponent implements OnInit {
     };
 
     if (event.previousContainer !== event.container) {
-      // Moving between columns — update status
-      this.tasksSvc.update(task.id, { status: targetStatus as TaskStatus }).subscribe({
+      // Moving between columns — update status and sortOrder so task lands at drop index
+      const targetTasks = event.container.data as Task[];
+      const dropIndex = event.currentIndex;
+      const sortOrder = this.computeSortOrderForDrop(targetTasks, dropIndex);
+      this.tasksSvc.update(task.id, { status: targetStatus as TaskStatus, sortOrder }).subscribe({
         error: handleError,
       });
     } else if (event.previousIndex !== event.currentIndex) {
@@ -475,6 +478,16 @@ export class TasksPageComponent implements OnInit {
         error: handleError,
       });
     }
+  }
+
+  /** Compute sortOrder so that a task inserted at dropIndex in the target list stays at that position. */
+  private computeSortOrderForDrop(targetTasks: Task[], dropIndex: number): number {
+    if (targetTasks.length === 0) return 0;
+    if (dropIndex <= 0) return Math.max(0, targetTasks[0].sortOrder - 1);
+    if (dropIndex >= targetTasks.length) return targetTasks[targetTasks.length - 1].sortOrder + 1;
+    const prev = targetTasks[dropIndex - 1].sortOrder;
+    const next = targetTasks[dropIndex].sortOrder;
+    return Math.floor((prev + next) / 2);
   }
 
   @HostListener('document:keydown', ['$event'])
