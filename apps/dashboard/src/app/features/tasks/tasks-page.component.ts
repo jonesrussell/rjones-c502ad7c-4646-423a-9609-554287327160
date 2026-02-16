@@ -86,12 +86,20 @@ export class TasksPageComponent implements OnInit {
     return Math.round((this.doneCount() / total) * 100);
   });
 
+  /**
+   * Initialize the component.
+   */
   ngOnInit() {
     this.tasksSvc.loadTasks();
     // Disable card entry animation after initial load so drag/reorder doesn't retrigger it.
     setTimeout(() => this.playCardEntryAnimation.set(false), 800);
   }
 
+  /**
+   * Handle dropping a task into a column.
+   * @param event - The drag-and-drop event.
+   * @param targetStatus - The target status to update the task to.
+   */
   onDrop(event: CdkDragDrop<Task[]>, targetStatus: string) {
     const task = event.item.data as Task;
     if (!task) return;
@@ -117,6 +125,11 @@ export class TasksPageComponent implements OnInit {
     }
   }
 
+  /**
+   * Handle reordering a task within a column.
+   * @param task - The task to reorder.
+   * @param direction - The direction to reorder the task.
+   */
   onReorder(task: Task, direction: 'up' | 'down') {
     const columnTasks = this.getColumnTasks(task.status as string);
     const currentIndex = columnTasks.findIndex(t => t.id === task.id);
@@ -178,6 +191,10 @@ export class TasksPageComponent implements OnInit {
     return (prev + next) / 2;
   }
 
+  /**
+   * Skip to the main content area for screen readers.
+   * @param event - The event object.
+   */
   skipToMain(event: Event) {
     event.preventDefault();
     const main = document.getElementById('main-content');
@@ -187,6 +204,10 @@ export class TasksPageComponent implements OnInit {
     }
   }
 
+  /**
+   * Handle keyboard shortcuts.
+   * @param event - The keyboard event.
+   */
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent) {
     // Ignore when typing in inputs
