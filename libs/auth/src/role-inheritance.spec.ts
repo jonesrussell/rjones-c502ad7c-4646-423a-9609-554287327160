@@ -1,6 +1,9 @@
-import { UserRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
-import { getEffectivePermissions, hasPermission } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
-import { Permission } from './permissions.enum';
+import {
+  getEffectivePermissions,
+  hasPermission,
+  Permission,
+  UserRole,
+} from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 describe('role-inheritance', () => {
   describe('getEffectivePermissions', () => {
