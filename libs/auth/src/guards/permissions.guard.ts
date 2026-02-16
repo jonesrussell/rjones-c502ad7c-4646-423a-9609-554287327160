@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Permission } from '../permissions.enum';
-import { hasPermission } from '../role-inheritance';
+import { hasPermission } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
 import { JwtPayload, UserRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
