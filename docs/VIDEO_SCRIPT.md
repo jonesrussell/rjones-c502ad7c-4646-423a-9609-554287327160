@@ -97,10 +97,10 @@ Narration script and run sheet for the submission video (up to 10 minutes). **SH
 ## 7. Testing (~45 s)
 
 - **SHOW:** Terminal — run `npm run ci` or `npx nx run-many -t test`. Have output visible.
-- **53 tests** across 9 suites, all passing:
+- **70 tests** across 9 suites, all passing:
   - **API (11):** Auth service unit tests. Tasks controller and Audit controller integration tests — full NestJS bootstrap with in-memory SQLite, login as different roles, verify RBAC.
   - **Auth lib (7):** Role-permission resolution for each role.
-  - **Dashboard (35):** Login component, Tasks service, Task card, Tasks page — test form visibility by role, signal state, keyboard shortcuts.
+  - **Dashboard (52):** App, Login component, Tasks service, Task card, Tasks page — test form visibility by role, signal state, keyboard shortcuts.
 - Backend integration tests use **supertest** with real JWT tokens — no mocked auth in tests either.
 - CI runs **lint + typecheck + test + build** on every push.
 
