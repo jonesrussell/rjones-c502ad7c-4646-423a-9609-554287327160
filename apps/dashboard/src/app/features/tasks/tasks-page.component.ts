@@ -8,7 +8,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme.service';
 import { TaskCardComponent } from './task-card.component';
 import { TaskFormComponent } from './task-form.component';
-import { isPrivilegedRole } from '@turbovets-stms/data';
+import { isPrivilegedRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { getRoleBadgeClasses } from '../../core/role-utils';
 
 /**

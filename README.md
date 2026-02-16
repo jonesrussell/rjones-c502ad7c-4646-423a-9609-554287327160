@@ -106,8 +106,8 @@ libs/
 
 ### Shared Libraries
 
-- **@turbovets-stms/data**: User, Task, Organization interfaces; CreateTaskDto, LoginDto; Role and Permission enums
-- **@turbovets-stms/auth**: RolesGuard, PermissionsGuard; @Roles, @RequirePermissions, @AuditAction decorators; getEffectivePermissions, hasPermission helpers
+- **@rjones-c502ad7c-4646-423a-9609-554287327160/data**: User, Task, Organization interfaces; CreateTaskDto, LoginDto; Role and Permission enums
+- **@rjones-c502ad7c-4646-423a-9609-554287327160/auth**: RolesGuard, PermissionsGuard; @Roles, @RequirePermissions, @AuditAction decorators; getEffectivePermissions, hasPermission helpers
 
 ---
 

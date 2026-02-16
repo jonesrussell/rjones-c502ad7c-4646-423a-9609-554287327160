@@ -1,9 +1,9 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { RolesGuard, Roles } from '@turbovets-stms/auth';
-import { UserRole } from '@turbovets-stms/data';
+import { RolesGuard, Roles } from '@rjones-c502ad7c-4646-423a-9609-554287327160/auth';
+import { UserRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { User } from '../auth/user.decorator';
-import { JwtPayload } from '@turbovets-stms/data';
+import { JwtPayload } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { AuditService } from './audit.service';
 
 /**

@@ -7,7 +7,7 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
 } from 'typeorm';
-import { UserRole } from '@turbovets-stms/data';
+import { UserRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { OrganizationEntity } from './organization.entity';
 
 /** User account: email, hashed password, organization, and role (Owner/Admin/Viewer). */

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OrganizationEntity } from '../../entities/organization.entity';
-import { JwtPayload, UserRole } from '@turbovets-stms/data';
+import { JwtPayload, UserRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 /**
  * Resolves which organization IDs a user can access: Viewer sees only their org; Admin/Owner see their org plus direct children (2-level hierarchy).

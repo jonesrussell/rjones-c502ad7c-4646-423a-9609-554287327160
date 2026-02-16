@@ -39,7 +39,7 @@ NX monorepo with four projects:
 - **libs/data** — Shared TypeScript interfaces, DTOs, enums (consumed by both apps)
 - **libs/auth** — NestJS RBAC guards, decorators, permission resolution (consumed by API only)
 
-Path aliases: `@turbovets-stms/data` → `libs/data/src/index.ts`, `@turbovets-stms/auth` → `libs/auth/src/index.ts`
+Path aliases: `@rjones-c502ad7c-4646-423a-9609-554287327160/data` → `libs/data/src/index.ts`, `@rjones-c502ad7c-4646-423a-9609-554287327160/auth` → `libs/auth/src/index.ts`
 
 ### Request lifecycle
 
@@ -75,7 +75,7 @@ The dashboard tsconfig has `isolatedModules: true`. Re-exporting interfaces/type
 
 ```typescript
 // Correct
-import type { User } from '@turbovets-stms/data';
+import type { User } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 export type { User };
 
 // Wrong — TS1205 error

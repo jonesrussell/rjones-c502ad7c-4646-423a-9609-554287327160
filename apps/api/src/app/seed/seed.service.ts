@@ -5,7 +5,7 @@ import * as argon2 from 'argon2';
 import { OrganizationEntity } from '../../entities/organization.entity';
 import { UserEntity } from '../../entities/user.entity';
 import { TaskEntity } from '../../entities/task.entity';
-import { UserRole, TaskStatus, TaskCategory } from '@turbovets-stms/data';
+import { UserRole, TaskStatus, TaskCategory } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 /**
  * Seeds the database on module init if not already seeded: root and child orgs, demo users (owner/admin/viewer/admin2), and sample tasks.

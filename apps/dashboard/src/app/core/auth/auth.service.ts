@@ -5,7 +5,7 @@ import { tap, catchError, of } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-import type { User, AuthResponseDto } from '@turbovets-stms/data';
+import type { User, AuthResponseDto } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 const TOKEN_KEY = 'jwt_token';
 const USER_KEY = 'user';

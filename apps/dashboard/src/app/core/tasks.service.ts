@@ -2,8 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { TaskStatus, TaskCategory } from '@turbovets-stms/data';
-import type { Task, CreateTaskDto } from '@turbovets-stms/data';
+import { TaskStatus, TaskCategory } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
+import type { Task, CreateTaskDto } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 export type { Task };
 export { TaskStatus, TaskCategory };

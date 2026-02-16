@@ -7,7 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { UserRole } from '../roles.enum';
 import { ROLES_KEY } from '../decorators/roles.decorator';
-import { JwtPayload } from '@turbovets-stms/data';
+import { JwtPayload } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 /**
  * Guard that allows access only when the request user's role is in the list specified by @Roles() on the handler/controller.

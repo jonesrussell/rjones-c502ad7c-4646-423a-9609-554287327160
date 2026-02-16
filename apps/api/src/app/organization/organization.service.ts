@@ -2,7 +2,7 @@ import { Injectable, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OrganizationEntity } from '../../entities/organization.entity';
-import { CreateOrganizationDto, JwtPayload, UserRole } from '@turbovets-stms/data';
+import { CreateOrganizationDto, JwtPayload, UserRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 @Injectable()
 export class OrganizationService {

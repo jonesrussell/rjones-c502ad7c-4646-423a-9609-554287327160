@@ -8,7 +8,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { AUDIT_ACTION_KEY } from '@turbovets-stms/auth';
+import { AUDIT_ACTION_KEY } from '@rjones-c502ad7c-4646-423a-9609-554287327160/auth';
 import { AuditService } from './audit.service';
 
 /**

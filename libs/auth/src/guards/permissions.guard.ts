@@ -8,7 +8,7 @@ import { Reflector } from '@nestjs/core';
 import { Permission } from '../permissions.enum';
 import { hasPermission } from '../role-inheritance';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
-import { JwtPayload, UserRole } from '@turbovets-stms/data';
+import { JwtPayload, UserRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 /**
  * Guard that allows access only when the request user's role has all permissions required by @RequirePermissions() on the handler/controller.

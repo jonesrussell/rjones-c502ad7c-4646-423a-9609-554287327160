@@ -1,5 +1,5 @@
 {
-  "name": "@turbovets-stms/auth",
+  "name": "@rjones-c502ad7c-4646-423a-9609-554287327160/auth",
   "version": "0.0.1",
   "private": true,
   "type": "commonjs",
@@ -8,7 +8,7 @@
   "dependencies": {
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
-    "@turbovets-stms/data": "*",
+    "@rjones-c502ad7c-4646-423a-9609-554287327160/data": "*",
     "tslib": "^2.3.0"
   }
 }

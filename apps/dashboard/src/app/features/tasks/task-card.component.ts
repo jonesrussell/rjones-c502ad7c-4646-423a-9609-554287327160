@@ -4,7 +4,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { Task, TaskStatus, TasksService } from '../../core/tasks.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { isPrivilegedRole } from '@turbovets-stms/data';
+import { isPrivilegedRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 @Component({
   selector: 'app-task-card',

@@ -4,9 +4,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as argon2 from 'argon2';
 import { UserEntity } from '../../entities/user.entity';
-import { JwtPayload, UserRole } from '@turbovets-stms/data';
-import { AuthResponseDto } from '@turbovets-stms/data';
-import { LoginDto, RegisterDto, UpdateProfileDto } from '@turbovets-stms/data';
+import { JwtPayload, UserRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
+import { AuthResponseDto } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
+import { LoginDto, RegisterDto, UpdateProfileDto } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { OrganizationEntity } from '../../entities/organization.entity';
 
 /**

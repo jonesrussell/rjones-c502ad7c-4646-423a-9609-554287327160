@@ -2,8 +2,8 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { TaskCardComponent } from './task-card.component';
 import { TasksService } from '../../core/tasks.service';
 import { AuthService } from '../../core/auth/auth.service';
-import type { Task } from '@turbovets-stms/data';
-import { TaskStatus, TaskCategory } from '@turbovets-stms/data';
+import type { Task } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
+import { TaskStatus, TaskCategory } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { of } from 'rxjs';
 
 const mockTask: Task = {

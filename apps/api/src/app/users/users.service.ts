@@ -2,7 +2,7 @@ import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/commo
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { UserEntity } from '../../entities/user.entity';
-import { UpdateUserRoleDto, JwtPayload, UserRole, isPrivilegedRole } from '@turbovets-stms/data';
+import { UpdateUserRoleDto, JwtPayload, UserRole, isPrivilegedRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { OrganizationScopeService } from '../organization/organization-scope.service';
 
 @Injectable()

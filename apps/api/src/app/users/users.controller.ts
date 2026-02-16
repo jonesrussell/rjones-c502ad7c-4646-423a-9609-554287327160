@@ -1,10 +1,10 @@
 import { Controller, Get, Patch, Param, Body, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { RequirePermissions, PermissionsGuard, AuditAction } from '@turbovets-stms/auth';
-import { Permission } from '@turbovets-stms/data';
+import { RequirePermissions, PermissionsGuard, AuditAction } from '@rjones-c502ad7c-4646-423a-9609-554287327160/auth';
+import { Permission } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { UsersService } from './users.service';
 import { User } from '../auth/user.decorator';
-import { JwtPayload, UpdateUserRoleDto } from '@turbovets-stms/data';
+import { JwtPayload, UpdateUserRoleDto } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 @Controller('users')
 @UseGuards(AuthGuard('jwt'), PermissionsGuard)

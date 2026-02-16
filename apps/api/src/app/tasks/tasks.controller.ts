@@ -15,13 +15,13 @@ import {
   RequirePermissions,
   PermissionsGuard,
   AuditAction,
-} from '@turbovets-stms/auth';
+} from '@rjones-c502ad7c-4646-423a-9609-554287327160/auth';
 import {
   CreateTaskDto,
   UpdateTaskDto,
   JwtPayload,
   Permission,
-} from '@turbovets-stms/data';
+} from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 /**
  * REST API for tasks. All routes require JWT and permission checks; task visibility is scoped by organization.

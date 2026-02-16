@@ -15,8 +15,8 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@turbovets-stms/auth": ["libs/auth/src/index.ts"],
-      "@turbovets-stms/data": ["libs/data/src/index.ts"]
+      "@rjones-c502ad7c-4646-423a-9609-554287327160/auth": ["libs/auth/src/index.ts"],
+      "@rjones-c502ad7c-4646-423a-9609-554287327160/data": ["libs/data/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

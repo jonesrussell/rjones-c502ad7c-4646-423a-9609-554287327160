@@ -7,7 +7,7 @@ import {
   CreateDateColumn,
   DeleteDateColumn,
 } from 'typeorm';
-import { TaskStatus, TaskCategory } from '@turbovets-stms/data';
+import { TaskStatus, TaskCategory } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { UserEntity } from './user.entity';
 import { OrganizationEntity } from './organization.entity';
 

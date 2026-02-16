@@ -17,7 +17,7 @@ import { TasksModule } from '../tasks/tasks.module';
 import { AuditModule } from './audit.module';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuditInterceptor } from './audit.interceptor';
-import { UserRole } from '@turbovets-stms/data';
+import { UserRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 describe('AuditController (integration)', () => {
   let app: INestApplication;

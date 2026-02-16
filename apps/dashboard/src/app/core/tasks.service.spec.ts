@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideHttpClient } from '@angular/common/http';
 import { TasksService } from './tasks.service';
 import { environment } from '../../environments/environment';
-import { type Task, TaskStatus, TaskCategory } from '@turbovets-stms/data';
+import { type Task, TaskStatus, TaskCategory } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 
 const API = environment.apiUrl + '/tasks';
 

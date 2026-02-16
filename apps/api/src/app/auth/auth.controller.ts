@@ -1,8 +1,8 @@
 import { Controller, Post, Body, UseGuards, Get, Patch } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { AuditAction } from '@turbovets-stms/auth';
+import { AuditAction } from '@rjones-c502ad7c-4646-423a-9609-554287327160/auth';
 import { AuthService } from './auth.service';
-import { LoginDto, RegisterDto, UpdateProfileDto, AuthResponseDto, JwtPayload } from '@turbovets-stms/data';
+import { LoginDto, RegisterDto, UpdateProfileDto, AuthResponseDto, JwtPayload } from '@rjones-c502ad7c-4646-423a-9609-554287327160/data';
 import { User } from './user.decorator';
 import { Public } from './public.decorator';
 
