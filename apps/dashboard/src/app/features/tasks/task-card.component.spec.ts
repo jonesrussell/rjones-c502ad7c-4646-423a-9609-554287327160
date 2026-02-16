@@ -160,6 +160,33 @@ describe('TaskCardComponent', () => {
     });
   });
 
+  describe('status select', () => {
+    it('should render status select for admin', async () => {
+      createFixture('admin');
+      await fixture.whenStable();
+      const select: HTMLSelectElement = fixture.nativeElement.querySelector('select[aria-label="Change task status"]');
+      expect(select).toBeTruthy();
+      expect(select.value).toBe('todo');
+    });
+
+    it('should not render status select for viewer', () => {
+      createFixture('viewer');
+      const select = fixture.nativeElement.querySelector('select[aria-label="Change task status"]');
+      expect(select).toBeNull();
+    });
+
+    it('should call update when status is changed', () => {
+      createFixture('admin');
+      jest.spyOn(component.updated, 'emit');
+      const select: HTMLSelectElement = fixture.nativeElement.querySelector('select[aria-label="Change task status"]');
+      select.value = 'in_progress';
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      expect(tasksMock.update).toHaveBeenCalledWith('1', { status: 'in_progress' });
+    });
+  });
+
   describe('keyboard accessibility', () => {
     it('should have tabindex="0" on the card', () => {
       createFixture('admin');
@@ -205,6 +232,42 @@ describe('TaskCardComponent', () => {
       fixture.detectChanges();
 
       expect(tasksMock.delete).not.toHaveBeenCalled();
+    });
+
+    it('should emit reorder "up" on Alt+ArrowUp', () => {
+      createFixture('admin');
+      jest.spyOn(component.reorder, 'emit');
+      const card: HTMLElement = fixture.nativeElement.querySelector('[role="article"]');
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true }));
+
+      expect(component.reorder.emit).toHaveBeenCalledWith('up');
+    });
+
+    it('should emit reorder "down" on Alt+ArrowDown', () => {
+      createFixture('admin');
+      jest.spyOn(component.reorder, 'emit');
+      const card: HTMLElement = fixture.nativeElement.querySelector('[role="article"]');
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true }));
+
+      expect(component.reorder.emit).toHaveBeenCalledWith('down');
+    });
+
+    it('should not emit reorder on Alt+Arrow when role is viewer', () => {
+      createFixture('viewer');
+      jest.spyOn(component.reorder, 'emit');
+      const card: HTMLElement = fixture.nativeElement.querySelector('[role="article"]');
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true }));
+
+      expect(component.reorder.emit).not.toHaveBeenCalled();
+    });
+
+    it('should not emit reorder on Arrow without Alt', () => {
+      createFixture('admin');
+      jest.spyOn(component.reorder, 'emit');
+      const card: HTMLElement = fixture.nativeElement.querySelector('[role="article"]');
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+
+      expect(component.reorder.emit).not.toHaveBeenCalled();
     });
   });
 });
