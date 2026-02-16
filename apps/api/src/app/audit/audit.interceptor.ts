@@ -40,6 +40,14 @@ export class AuditInterceptor implements NestInterceptor {
     const params = request.params;
     const metadata = params?.id ? JSON.stringify({ resourceId: params.id }) : null;
 
+    const ipAddress =
+      (request.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
+      request.ip ||
+      request.socket?.remoteAddress ||
+      null;
+    const requestMethod = request.method ?? null;
+    const requestPath = request.path ?? request.url ?? null;
+
     return next.handle().pipe(
       tap(() => {
         this.auditService
@@ -48,7 +56,13 @@ export class AuditInterceptor implements NestInterceptor {
             user.organizationId,
             action,
             resource,
-            metadata
+            metadata,
+            {
+              ipAddress,
+              requestMethod,
+              requestPath,
+              outcome: 'success',
+            }
           )
           .catch((err) => this.logger.warn(`Audit log failed for ${action}: ${err.message}`));
       })

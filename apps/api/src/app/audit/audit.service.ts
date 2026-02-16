@@ -17,19 +17,21 @@ export class AuditService {
   ) {}
 
   /**
-   * Append an audit log entry (action, resource, optional metadata). Non-blocking from the interceptor's perspective.
-   * @param userId - Acting user ID
-   * @param organizationId - Organization context
-   * @param action - Action name (e.g. task:create)
-   * @param resource - Resource type (e.g. tasks)
-   * @param metadata - Optional JSON or string detail
+   * Append an audit log entry (OWASP-style: who, what, when, outcome, plus IP and request context).
+   * Non-blocking from the interceptor's perspective.
    */
   async log(
     userId: string,
     organizationId: string,
     action: string,
     resource: string,
-    metadata?: string
+    metadata?: string,
+    extra?: {
+      ipAddress?: string | null;
+      requestMethod?: string | null;
+      requestPath?: string | null;
+      outcome?: string | null;
+    }
   ): Promise<void> {
     const entry = this.auditRepo.create({
       userId,
@@ -37,6 +39,10 @@ export class AuditService {
       action,
       resource,
       metadata: metadata ?? null,
+      ipAddress: extra?.ipAddress ?? null,
+      requestMethod: extra?.requestMethod ?? null,
+      requestPath: extra?.requestPath ?? null,
+      outcome: extra?.outcome ?? null,
     });
     await this.auditRepo.save(entry);
   }

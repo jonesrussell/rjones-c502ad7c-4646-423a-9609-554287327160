@@ -9,6 +9,7 @@ import { AuditLogEntity } from '../entities/audit-log.entity';
 import { loadConfig } from '../config';
 import { InitialSchema1739563200000 } from '../migrations/1739563200000-InitialSchema';
 import { SoftDeletes1739563300000 } from '../migrations/1739563300000-SoftDeletes';
+import { AuditLogExtraFields1739563400000 } from '../migrations/1739563400000-AuditLogExtraFields';
 import { AuthModule } from './auth/auth.module';
 import { TasksModule } from './tasks/tasks.module';
 import { AuditModule } from './audit/audit.module';
@@ -50,7 +51,11 @@ import { AuditInterceptor } from './audit/audit.interceptor';
         ],
         synchronize: false,
         migrationsRun: true,
-        migrations: [InitialSchema1739563200000, SoftDeletes1739563300000],
+        migrations: [
+          InitialSchema1739563200000,
+          SoftDeletes1739563300000,
+          AuditLogExtraFields1739563400000,
+        ],
         logging: false,
       }),
       inject: [ConfigService],

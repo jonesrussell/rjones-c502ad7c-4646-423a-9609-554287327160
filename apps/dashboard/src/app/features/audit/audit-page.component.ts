@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { AuditService } from '../../core/audit.service';
+import { AuditService, type AuditLogEntry } from '../../core/audit.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme.service';
 
@@ -137,6 +137,18 @@ import { ThemeService } from '../../core/theme.service';
                     </th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider
                                text-slate-500 dark:text-slate-400">
+                      Request
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider
+                               text-slate-500 dark:text-slate-400">
+                      Outcome
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider
+                               text-slate-500 dark:text-slate-400">
+                      Source IP
+                    </th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider
+                               text-slate-500 dark:text-slate-400">
                       Details
                     </th>
                   </tr>
@@ -162,7 +174,21 @@ import { ThemeService } from '../../core/theme.service';
                                  text-slate-600 dark:text-slate-300">
                         {{ entry.resource }}
                       </td>
-                      <td class="px-4 py-3 text-xs max-w-[300px] truncate
+                      <td class="px-4 py-3 font-mono text-xs
+                                 text-slate-500 dark:text-slate-400">
+                        {{ formatRequest(entry) }}
+                      </td>
+                      <td class="px-4 py-3">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
+                                     {{ entry.outcome === 'success' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-slate-100 text-slate-600 dark:bg-navy-600 dark:text-slate-300' }}">
+                          {{ entry.outcome || '—' }}
+                        </span>
+                      </td>
+                      <td class="px-4 py-3 font-mono text-xs
+                                 text-slate-500 dark:text-slate-400">
+                        {{ entry.ipAddress || '—' }}
+                      </td>
+                      <td class="px-4 py-3 text-xs max-w-[200px] truncate
                                  text-slate-400 dark:text-slate-500">
                         {{ entry.metadata || '—' }}
                       </td>
@@ -200,5 +226,14 @@ export class AuditPageComponent implements OnInit {
       return 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400';
     }
     return 'bg-slate-100 text-slate-600 dark:bg-navy-600 dark:text-slate-300';
+  }
+
+  formatRequest(entry: AuditLogEntry): string {
+    if (entry.requestMethod && entry.requestPath) {
+      return `${entry.requestMethod} ${entry.requestPath}`;
+    }
+    if (entry.requestMethod) return entry.requestMethod;
+    if (entry.requestPath) return entry.requestPath;
+    return '—';
   }
 }

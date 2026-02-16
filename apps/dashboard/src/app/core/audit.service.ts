@@ -10,6 +10,10 @@ export interface AuditLogEntry {
   resource: string;
   metadata: string | null;
   timestamp: string;
+  ipAddress: string | null;
+  requestMethod: string | null;
+  requestPath: string | null;
+  outcome: string | null;
 }
 
 /**

@@ -71,7 +71,7 @@ Narration script and run sheet for the submission video (up to 10 minutes). **SH
 - **Additional APIs:** `/api/organizations` (list, create), `/api/users` (list, update role), `/api/auth/me` (profile update). All use the same RBAC guards and org scoping — same pattern, no special cases.
 
 - **SHOW:** `apps/api/src/app/audit/audit.interceptor.ts` and/or `apps/api/src/app/audit/audit.service.ts`.
-- **Audit logging:** A global `AuditInterceptor` (registered as `APP_INTERCEPTOR`) writes to the `audit_logs` table after successful actions annotated with `@AuditAction`. Database-backed, not just console.
+- **Audit logging:** A global `AuditInterceptor` (registered as `APP_INTERCEPTOR`) writes to the `audit_logs` table after successful actions annotated with `@AuditAction`. Entries include OWASP-style fields — source IP, request method and path, and outcome — for forensics and compliance. Database-backed, not just console.
 
 - **SHOW:** Dashboard — Audit page in the UI (`apps/dashboard/src/app/features/audit/audit-page.component.ts` or route /audit).
 - (Optional: point out audit entries in the UI.)
