@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed, ViewChild, HostListener, ElementRef } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ViewChild, HostListener, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { A11yModule } from '@angular/cdk/a11y';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
@@ -32,6 +32,7 @@ export class TasksPageComponent implements OnInit {
   @ViewChild('taskForm') taskForm!: TaskFormComponent;
 
   private el = inject(ElementRef);
+  private cdr = inject(ChangeDetectorRef);
 
   categoryFilter = signal<string>('');
   showShortcuts = signal(false);
@@ -133,24 +134,25 @@ export class TasksPageComponent implements OnInit {
       error: () => this.tasksSvc.loadTasks(),
     });
 
-    // Announce for screen readers
+    // Force synchronous re-render so DOM is updated before we query it
+    this.cdr.detectChanges();
+
+    // Restore focus to the moved card
+    const cards = this.el.nativeElement.querySelectorAll('app-task-card [tabindex="0"]');
+    for (const card of cards) {
+      if (card.getAttribute('aria-label')?.includes(task.title)) {
+        card.focus();
+        break;
+      }
+    }
+
+    // Announce for screen readers (clear first so repeated moves re-trigger)
     const position = targetIndex + 1;
     const total = columnTasks.length;
     this.reorderAnnouncement.set('');
     requestAnimationFrame(() =>
       this.reorderAnnouncement.set(`${task.title}, moved ${direction}, position ${position} of ${total}`)
     );
-
-    // Restore focus to the moved card after re-render
-    requestAnimationFrame(() => {
-      const cards = this.el.nativeElement.querySelectorAll('app-task-card [tabindex="0"]');
-      for (const card of cards) {
-        if (card.getAttribute('aria-label')?.includes(task.title)) {
-          card.focus();
-          break;
-        }
-      }
-    });
   }
 
   private getColumnTasks(status: string): Task[] {
