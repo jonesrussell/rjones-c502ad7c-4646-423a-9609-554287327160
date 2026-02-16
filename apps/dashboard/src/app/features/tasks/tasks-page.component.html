@@ -1,6 +1,6 @@
 <div class="min-h-screen flex flex-col
             bg-slate-50 bg-grid-light dark:bg-navy-900 dark:bg-grid">
-  <a href="#main-content" class="absolute left-4 -top-12 focus:top-4 focus:z-50 px-4 py-2 rounded-lg bg-accent-cyan text-white font-medium transition-all focus:outline-none focus:ring-2 focus:ring-accent-cyan focus:ring-offset-2">
+  <a href="#main-content" (click)="skipToMain($event)" class="absolute left-4 -top-12 focus:top-4 focus:z-50 px-4 py-2 rounded-lg bg-accent-cyan text-white font-medium transition-all focus:outline-none focus:ring-2 focus:ring-accent-cyan focus:ring-offset-2">
     Skip to main content
   </a>
 
@@ -189,7 +189,7 @@
   </div>
 
   <!-- Main content -->
-  <main id="main-content" role="main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+  <main id="main-content" tabindex="-1" role="main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
     @if (tasksSvc.loading()) {
       <div class="flex items-center justify-center py-20" role="status" aria-live="polite">
         <div class="flex items-center gap-3 text-slate-400 dark:text-slate-500">
@@ -352,7 +352,7 @@
                   bg-white shadow-xl border border-slate-200
                   dark:bg-navy-800 dark:shadow-2xl dark:border-navy-600"
            cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
-           (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+           (click)="$event.stopPropagation()" (keydown.escape)="showShortcuts.set(false)" (keydown)="$event.stopPropagation()">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display text-lg font-bold
                      text-slate-800 dark:text-slate-100">

@@ -127,6 +127,15 @@ export class TasksPageComponent implements OnInit {
     return (prev + next) / 2;
   }
 
+  skipToMain(event: Event) {
+    event.preventDefault();
+    const main = document.getElementById('main-content');
+    if (main) {
+      main.focus();
+      main.scrollIntoView();
+    }
+  }
+
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent) {
     // Ignore when typing in inputs

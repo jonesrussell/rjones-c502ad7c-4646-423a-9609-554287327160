@@ -13,12 +13,16 @@ import { isPrivilegedRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/d
   template: `
     <div
       role="article"
-      aria-label="Task: {{ task.title }}"
+      [attr.aria-label]="'Task: ' + task.title + '. ' + task.category + ', ' + task.status"
       cdkDrag
       [cdkDragData]="task"
       [cdkDragDisabled]="!canEdit"
-      class="group rounded-lg p-3.5 transition-all duration-200
+      tabindex="0"
+      (keydown.enter)="onCardEnter($event)"
+      (keydown.delete)="onCardDelete()"
+      class="group rounded-lg p-3.5 transition-all duration-200 outline-none
              bg-white border border-slate-200 shadow-card-light hover:shadow-md
+             focus-visible:ring-2 focus-visible:ring-accent-cyan focus-visible:ring-offset-2 dark:focus-visible:ring-offset-navy-900
              dark:bg-navy-700/60 dark:border-navy-500/50 dark:shadow-card-dark dark:hover:border-accent-cyan/20 dark:hover:shadow-glow-cyan-sm"
     >
       <!-- Drag placeholder -->
@@ -32,7 +36,7 @@ import { isPrivilegedRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/d
       <div class="flex items-start gap-3">
         <!-- Drag handle: only this area shows grab cursor and starts drag -->
         @if (canEdit) {
-        <div class="mt-0.5 flex flex-col gap-[3px] opacity-0 group-hover:opacity-40 transition-opacity pt-1 cursor-grab active:cursor-grabbing shrink-0"
+        <div class="mt-0.5 flex flex-col gap-[3px] opacity-0 group-hover:opacity-40 group-focus-within:opacity-40 transition-opacity pt-1 cursor-grab active:cursor-grabbing shrink-0"
              cdkDragHandle
              title="Drag to move">
           <div class="flex gap-[3px]">
@@ -89,7 +93,7 @@ import { isPrivilegedRole } from '@rjones-c502ad7c-4646-423a-9609-554287327160/d
         </div>
 
         <!-- Actions -->
-        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
           @if (canEdit) {
             <button
               (click)="startEdit(); $event.stopPropagation()"
@@ -138,6 +142,17 @@ export class TaskCardComponent {
     return this.task.category === 'work'
       ? 'bg-sky-100 text-sky-700 dark:bg-accent-cyan/10 dark:text-accent-cyan'
       : 'bg-orange-100 text-orange-700 dark:bg-accent-orange/10 dark:text-accent-orange';
+  }
+
+  onCardEnter(event: Event) {
+    if (!this.canEdit || this.editing) return;
+    event.preventDefault();
+    this.startEdit();
+  }
+
+  onCardDelete() {
+    if (!this.canEdit || this.editing) return;
+    this.deleteTask();
   }
 
   startEdit() {

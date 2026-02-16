@@ -159,4 +159,52 @@ describe('TaskCardComponent', () => {
       expect(component.editing).toBe(false);
     });
   });
+
+  describe('keyboard accessibility', () => {
+    it('should have tabindex="0" on the card', () => {
+      createFixture('admin');
+      const card = fixture.nativeElement.querySelector('[role="article"]');
+      expect(card.getAttribute('tabindex')).toBe('0');
+    });
+
+    it('should start editing when Enter is pressed on the card', () => {
+      createFixture('owner');
+      const card: HTMLElement = fixture.nativeElement.querySelector('[role="article"]');
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      fixture.detectChanges();
+
+      expect(component.editing).toBe(true);
+      expect(component.editTitle).toBe('Test task');
+    });
+
+    it('should not start editing on Enter when role is viewer', () => {
+      createFixture('viewer');
+      const card: HTMLElement = fixture.nativeElement.querySelector('[role="article"]');
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      fixture.detectChanges();
+
+      expect(component.editing).toBe(false);
+    });
+
+    it('should trigger delete when Delete key is pressed on the card', () => {
+      createFixture('admin');
+      jest.spyOn(window, 'confirm').mockReturnValue(true);
+      jest.spyOn(component.deleted, 'emit');
+
+      const card: HTMLElement = fixture.nativeElement.querySelector('[role="article"]');
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+      fixture.detectChanges();
+
+      expect(tasksMock.delete).toHaveBeenCalledWith('1');
+    });
+
+    it('should not trigger delete on Delete key when role is viewer', () => {
+      createFixture('viewer');
+      const card: HTMLElement = fixture.nativeElement.querySelector('[role="article"]');
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+      fixture.detectChanges();
+
+      expect(tasksMock.delete).not.toHaveBeenCalled();
+    });
+  });
 });

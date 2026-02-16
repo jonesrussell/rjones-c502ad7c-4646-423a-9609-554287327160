@@ -116,4 +116,62 @@ describe('TasksPageComponent', () => {
       expect(formAfter).toBeNull();
     });
   });
+
+  describe('keyboard shortcut T', () => {
+    it('should toggle theme when pressing T', () => {
+      createFixture('admin');
+      const event = new KeyboardEvent('keydown', { key: 't', bubbles: true });
+      document.dispatchEvent(event);
+      expect(themeMock.toggle).toHaveBeenCalled();
+    });
+  });
+
+  describe('keyboard shortcut ?', () => {
+    it('should open shortcuts modal when pressing ?', () => {
+      createFixture('admin');
+      expect(component.showShortcuts()).toBe(false);
+
+      const event = new KeyboardEvent('keydown', { key: '?', bubbles: true });
+      document.dispatchEvent(event);
+      fixture.detectChanges();
+
+      expect(component.showShortcuts()).toBe(true);
+    });
+
+    it('should close shortcuts modal when pressing ? again', () => {
+      createFixture('admin');
+      component.showShortcuts.set(true);
+
+      const event = new KeyboardEvent('keydown', { key: '?', bubbles: true });
+      document.dispatchEvent(event);
+      fixture.detectChanges();
+
+      expect(component.showShortcuts()).toBe(false);
+    });
+  });
+
+  describe('keyboard shortcut Escape', () => {
+    it('should close shortcuts modal when pressing Escape', () => {
+      createFixture('admin');
+      component.showShortcuts.set(true);
+      fixture.detectChanges();
+
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+      document.dispatchEvent(event);
+      fixture.detectChanges();
+
+      expect(component.showShortcuts()).toBe(false);
+    });
+
+    it('should be a no-op when modal is already closed', () => {
+      createFixture('admin');
+      expect(component.showShortcuts()).toBe(false);
+
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+      document.dispatchEvent(event);
+      fixture.detectChanges();
+
+      expect(component.showShortcuts()).toBe(false);
+    });
+  });
 });
