@@ -22,6 +22,24 @@
     @apply bg-navy-900 text-slate-100;
   }
 
+  /* Global focus-visible ring for keyboard navigation */
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible:not([tabindex="-1"]) {
+    @apply outline-none ring-2 ring-offset-2;
+    --tw-ring-color: #0891b2;
+    --tw-ring-offset-color: #ffffff;
+  }
+
+  html.dark a:focus-visible,
+  html.dark button:focus-visible,
+  html.dark select:focus-visible,
+  html.dark [tabindex]:focus-visible:not([tabindex="-1"]) {
+    --tw-ring-color: #00b4d8;
+    --tw-ring-offset-color: #080c14;
+  }
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 6px;

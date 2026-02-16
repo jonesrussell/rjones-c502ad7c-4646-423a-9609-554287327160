@@ -24,8 +24,8 @@ import { ThemeService } from '../../core/theme.service';
                  class="p-1.5 rounded-lg transition-colors
                         text-slate-400 hover:text-slate-600 hover:bg-slate-100
                         dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700"
-                 title="Back to tasks">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                 aria-label="Back to tasks">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
                 </svg>
               </a>
@@ -43,6 +43,7 @@ import { ThemeService } from '../../core/theme.service';
                 class="p-1.5 rounded-lg transition-all duration-200
                        text-slate-400 hover:text-slate-600 hover:bg-slate-100
                        dark:text-slate-500 dark:hover:text-slate-300 dark:hover:bg-navy-700"
+                [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
               >
                 @if (theme.isDark()) {
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -59,7 +60,7 @@ import { ThemeService } from '../../core/theme.service';
                 class="p-1.5 rounded-lg transition-colors
                        text-slate-400 hover:text-red-500 hover:bg-red-50
                        dark:text-slate-500 dark:hover:text-red-400 dark:hover:bg-red-500/10"
-                title="Logout"
+                aria-label="Logout"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                   <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1V4a1 1 0 00-1-1H3zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
@@ -73,9 +74,9 @@ import { ThemeService } from '../../core/theme.service';
       <!-- Content -->
       <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
         @if (loading()) {
-          <div class="flex items-center justify-center py-20">
+          <div class="flex items-center justify-center py-20" role="status" aria-live="polite">
             <div class="flex items-center gap-3 text-slate-400 dark:text-slate-500">
-              <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
@@ -86,7 +87,7 @@ import { ThemeService } from '../../core/theme.service';
           <div class="flex items-center gap-2 px-4 py-3 rounded-xl
                       bg-red-50 text-red-600 border border-red-200
                       dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
               <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
             </svg>
             <span class="text-sm font-medium">{{ error() }}</span>
@@ -95,7 +96,7 @@ import { ThemeService } from '../../core/theme.service';
           <div class="text-center py-16">
             <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4
                         bg-slate-100 dark:bg-navy-700">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-300 dark:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-300 dark:text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>

@@ -87,7 +87,7 @@ import { ThemeService } from '../../core/theme.service';
             </div>
 
             @if (errorMessage) {
-              <div class="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium
+              <div role="alert" class="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium
                           bg-red-50 text-red-600 border border-red-200
                           dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20">
                 {{ errorMessage }}

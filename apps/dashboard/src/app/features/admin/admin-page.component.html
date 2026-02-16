@@ -23,9 +23,9 @@
         <table class="w-full text-xs">
           <thead>
             <tr class="border-b dark:border-navy-600">
-              <th class="text-left py-2 pr-3 font-semibold text-slate-500 dark:text-slate-400">Role</th>
+              <th scope="col" class="text-left py-2 pr-3 font-semibold text-slate-500 dark:text-slate-400">Role</th>
               @for (perm of allPermissions; track perm) {
-                <th class="px-1.5 py-2 font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                <th scope="col" class="px-1.5 py-2 font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap">
                   {{ formatPermission(perm) }}
                 </th>
               }
@@ -60,7 +60,7 @@
         Users
       </h2>
       @if (usersLoading()) {
-        <p class="text-sm text-slate-500 dark:text-slate-400">Loading...</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400" role="status" aria-live="polite">Loading...</p>
       } @else {
         <ul class="space-y-4">
           @for (u of users(); track u.id) {
@@ -75,6 +75,7 @@
                   <select
                     [ngModel]="u.role"
                     (ngModelChange)="onRoleChange(u, $event)"
+                    [attr.aria-label]="'Role for ' + u.email"
                     class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-navy-700
                            border dark:border-navy-500 text-slate-800 dark:text-slate-100"
                   >
@@ -136,7 +137,7 @@
       }
 
       @if (orgsLoading()) {
-        <p class="text-sm text-slate-500 dark:text-slate-400">Loading...</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400" role="status" aria-live="polite">Loading...</p>
       } @else {
         <ul class="space-y-2">
           @for (org of orgs(); track org.id) {
