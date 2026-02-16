@@ -9,7 +9,7 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 - This is my **Secure Task Management System** for the full-stack coding challenge.
 - Stack: **NX monorepo**, **NestJS** backend with TypeORM and SQLite, **Angular 21** frontend with TailwindCSS.
 - The system manages tasks on a Kanban board with **role-based access control** — users only see and modify data based on their **role** and **organization hierarchy**.
-- Everything you see was built within the **8-hour time limit**. Rather than building the minimum and polishing later, I focused on getting the architecture right so every feature — registration, user management, org management, audit log — exercises the same RBAC system end-to-end. The extras aren't over-engineering; they're proof the access control actually scales.
+- Everything you see was built within the **8-hour time limit**.
 - [Show: repo root folder tree — apps and libs.]
 
 ---
@@ -93,7 +93,7 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 ## 8. Tradeoffs and Future Considerations (~1 min)
 
 - **JWT storage:** Tokens are in localStorage. For production I'd use HTTP-only cookies with CSRF protection and refresh token rotation.
-- **Permission scaling:** Checks currently run per-request against a static map. For dynamic roles or high traffic: add a Redis cache keyed by userId + role version, invalidated on role change.
+- **Static permissions:** Permissions are a TypeScript enum and the role-permission map is in code, not in the database. This is intentional — with three fixed roles, a static map is simpler, faster, and easier to test than a database-driven RBAC table. You can change a user's **role** at runtime (the user management page does this), which changes their effective permissions immediately. If the system needed custom roles or per-user permission overrides, I'd move the mapping to a `role_permissions` join table — that's what the "advanced role delegation" future consideration is about.
 - **Org hierarchy:** 2-level (root + children). Deeper trees would need recursive CTE or a closure table.
 - **Database:** SQLite is perfect for this demo. Production would use PostgreSQL.
 - **Deployment:** I included a Docker Compose setup with Caddy reverse proxy — `docker compose up` runs the full stack. Not required by the spec, but it validates the architecture works end-to-end.

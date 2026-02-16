@@ -10,3 +10,4 @@ export * from './dto/create-task.dto';
 export * from './dto/create-organization.dto';
 export * from './dto/update-user-role.dto';
 export * from './dto/update-profile.dto';
+export * from './role-permissions';

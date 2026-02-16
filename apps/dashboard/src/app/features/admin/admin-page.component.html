@@ -1,0 +1,157 @@
+<div class="min-h-screen flex flex-col bg-slate-50 dark:bg-navy-900">
+  <header class="border-b bg-white dark:bg-navy-800 dark:border-navy-600">
+    <div class="max-w-4xl mx-auto px-4 py-4">
+      <div class="flex items-center justify-between">
+        <h1 class="font-display text-xl font-bold text-slate-800 dark:text-slate-100">
+          Administration
+        </h1>
+        <a routerLink="/tasks" class="text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+          Back to tasks
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Section 1: Role Permissions Reference -->
+    <div class="rounded-xl p-6 bg-white dark:bg-navy-800 dark:border dark:border-navy-600 shadow-sm">
+      <h2 class="font-display text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-4">
+        Role permissions
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="border-b dark:border-navy-600">
+              <th class="text-left py-2 pr-3 font-semibold text-slate-500 dark:text-slate-400">Role</th>
+              @for (perm of allPermissions; track perm) {
+                <th class="px-1.5 py-2 font-medium text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                  {{ formatPermission(perm) }}
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (role of allRoles; track role) {
+              <tr class="border-b dark:border-navy-600 last:border-0">
+                <td class="py-2.5 pr-3">
+                  <span class="text-xs font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded
+                               {{ roleClass(role) }}">{{ role }}</span>
+                </td>
+                @for (perm of allPermissions; track perm) {
+                  <td class="px-1.5 py-2.5 text-center">
+                    @if (roleHasPermission(role, perm)) {
+                      <span class="text-emerald-500 dark:text-emerald-400 text-sm">&#10003;</span>
+                    } @else {
+                      <span class="text-slate-200 dark:text-navy-600">&mdash;</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 2: Users -->
+    <div class="rounded-xl p-6 bg-white dark:bg-navy-800 dark:border dark:border-navy-600 shadow-sm">
+      <h2 class="font-display text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-4">
+        Users
+      </h2>
+      @if (usersLoading()) {
+        <p class="text-sm text-slate-500 dark:text-slate-400">Loading...</p>
+      } @else {
+        <ul class="space-y-4">
+          @for (u of users(); track u.id) {
+            <li class="py-3 border-b dark:border-navy-600 last:border-0">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ u.email }}</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded
+                               {{ roleClass(u.role) }}">{{ u.role }}</span>
+                </div>
+                @if (canChangeRole(u)) {
+                  <select
+                    [ngModel]="u.role"
+                    (ngModelChange)="onRoleChange(u, $event)"
+                    class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-navy-700
+                           border dark:border-navy-500 text-slate-800 dark:text-slate-100"
+                  >
+                    <option value="owner">Owner</option>
+                    <option value="admin">Admin</option>
+                    <option value="viewer">Viewer</option>
+                  </select>
+                }
+              </div>
+              <!-- Permission chips -->
+              <div class="flex flex-wrap gap-1">
+                @for (perm of getUserPermissions(u.role); track perm) {
+                  <span class="text-[10px] px-1.5 py-0.5 rounded
+                               bg-slate-100 text-slate-500
+                               dark:bg-navy-700 dark:text-slate-400">
+                    {{ formatPermission(perm) }}
+                  </span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <!-- Section 3: Organizations -->
+    <div class="rounded-xl p-6 bg-white dark:bg-navy-800 dark:border dark:border-navy-600 shadow-sm">
+      <h2 class="font-display text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-4">
+        Organizations
+      </h2>
+
+      @if (canCreateOrg()) {
+        <form [formGroup]="orgForm" (ngSubmit)="onCreateOrg()" class="flex flex-wrap items-end gap-3 mb-4">
+          <div class="flex-1 min-w-[200px]">
+            <label for="org-name" class="block text-xs font-semibold uppercase mb-1 text-slate-500 dark:text-slate-400">
+              New child organization
+            </label>
+            <input
+              id="org-name"
+              formControlName="name"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none
+                     bg-slate-50 dark:bg-navy-700 border dark:border-navy-500
+                     text-slate-800 dark:text-slate-100"
+              placeholder="Team or division name"
+            />
+          </div>
+          <button
+            type="submit"
+            [disabled]="orgForm.invalid || creatingOrg()"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold
+                   bg-accent-cyan-dim text-white hover:bg-accent-cyan disabled:opacity-40"
+          >
+            @if (creatingOrg()) { Creating... } @else { Create }
+          </button>
+        </form>
+        @if (createOrgError()) {
+          <p class="mb-4 text-sm text-red-500 dark:text-red-400">{{ createOrgError() }}</p>
+        }
+      }
+
+      @if (orgsLoading()) {
+        <p class="text-sm text-slate-500 dark:text-slate-400">Loading...</p>
+      } @else {
+        <ul class="space-y-2">
+          @for (org of orgs(); track org.id) {
+            <li class="flex items-center justify-between py-2 border-b dark:border-navy-600 last:border-0">
+              <span class="font-medium text-slate-800 dark:text-slate-100">{{ org.name }}</span>
+              @if (org.parentId) {
+                <span class="text-xs text-slate-500 dark:text-slate-400">Child org</span>
+              } @else {
+                <span class="text-xs text-accent-orange dark:text-accent-orange">Root</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+  </main>
+</div>

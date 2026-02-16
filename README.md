@@ -173,6 +173,8 @@ erDiagram
 
 ### Roles and Permissions
 
+Permissions are defined as a TypeScript enum (`libs/data/src/interfaces/permission.interface.ts`) and the role-permission mapping is a static map in `libs/auth/src/role-inheritance.ts`. This is a deliberate design choice: with three fixed roles, a code-level map is simpler, faster, and fully testable without database state. Changing a user's role (via `PATCH /api/users/:id/role`) immediately changes their effective permissions. For dynamic or custom roles, the mapping would move to a database table (see Future Considerations).
+
 | Role | Permissions |
 |------|-------------|
 | Owner | task:create, task:read, task:update, task:delete, audit:read, org:create, org:read, user:read, user:role_update |
