@@ -6,7 +6,8 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 
 ## 1. Intro (~45 s)
 
-- [Show: repo root folder tree — apps and libs.]
+- **Show:**
+  - Repo root folder tree — `apps/`, `libs/`.
 
 - This is my **Secure Task Management System** for the full-stack coding challenge.
 
@@ -20,7 +21,8 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 
 ## 2. Architecture (~1 min)
 
-- [Show: NX project graph or folder tree.]
+- **Show:**
+  - NX project graph or folder tree (e.g. `apps/api/`, `apps/dashboard/`, `libs/data/`, `libs/auth/`).
 
 - **NX workspace** with four projects:
   - **apps/api** — NestJS backend (TypeORM, SQLite, Passport JWT, argon2).
@@ -34,7 +36,9 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 
 ## 3. Authentication (~1.5 min)
 
-- [Show: login page — use a demo credential button to log in as Owner. Briefly show jwt.strategy.ts validate method.]
+- **Show:**
+  - Dashboard login page (`apps/dashboard/src/app/features/login/login.component.ts` or http://localhost:4200) — use a demo credential button to log in as Owner.
+  - `apps/api/src/app/auth/jwt.strategy.ts` — briefly show the `validate` method.
 
 - **Real JWT authentication** — no mock auth. Password hashing with **argon2**.
 
@@ -52,7 +56,10 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 
 ## 4. RBAC and Access Control (~2.5 min)
 
-- [Show: libs/data role-permissions.ts, then OrganizationScopeService, then demo switching between Owner and Viewer.]
+- **Show:**
+  - `libs/data/src/role-permissions.ts`
+  - `apps/api/src/app/organization/organization-scope.service.ts`
+  - Demo in UI: switch between Owner and Viewer (tasks / audit visibility).
 
 - **Three roles:** Owner, Admin, Viewer. **Nine permissions** (task CRUD, audit:read, org:create, org:read, user:read, user:role_update).
 
@@ -74,7 +81,9 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 
 ## 5. API and Audit (~1 min)
 
-- [Show: tasks.controller.ts — the decorator stack (@Post, @RequirePermissions, @AuditAction). Then the audit page in the UI.]
+- **Show:**
+  - `apps/api/src/app/tasks/tasks.controller.ts` — decorator stack (`@Post`, `@RequirePermissions`, `@AuditAction`).
+  - Audit page in the UI (dashboard audit feature).
 
 - **Task API:** Full CRUD at `/api/tasks`. Each route has `@RequirePermissions` and the service enforces org scoping. Soft deletes via `@DeleteDateColumn`.
 
@@ -88,7 +97,10 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 
 ## 6. Frontend (~1.5 min)
 
-- [Show: create a task, drag between columns, toggle dark mode, press ? for shortcuts. Briefly show the profile or user management page.]
+- **Show:**
+  - Dashboard UI: create a task, drag between columns, toggle dark mode, press `?` for shortcuts.
+  - `apps/dashboard/src/app/features/tasks/tasks-page.component.ts` (optional).
+  - `apps/dashboard/src/app/features/settings/profile-settings.component.ts` or Admin / user management (`apps/dashboard/src/app/features/admin/admin-page.component.ts`).
 
 - **State management:** I chose **Angular Signals** over NgRx or RxJS-based stores. Signals are Angular's built-in reactive primitive — no third-party dependencies, less boilerplate, and the reactive graph (tasks signal → computed filtered/sorted signals → template bindings) maps naturally to how a Kanban board works. Services expose `signal.asReadonly()` publicly; components derive state with `computed()`.
 
@@ -105,7 +117,8 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 
 ## 7. Testing (~45 s)
 
-- [Show: terminal running `npm test` — all green.]
+- **Show:**
+  - Terminal: run `npm run ci` or `npx nx run-many -t test` — all green.
 
 - **53 tests** across 9 suites, all passing:
   - **API (11):** Auth service unit tests. Tasks controller and Audit controller integration tests — full NestJS bootstrap with in-memory SQLite, login as different roles, verify RBAC.
@@ -120,7 +133,8 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 
 ## 8. Tradeoffs and Future Considerations (~1 min)
 
-- [Show: README "Future Considerations" section.]
+- **Show:**
+  - `README.md` — "Future Considerations" section.
 
 - **JWT storage:** Tokens are in localStorage. For production I'd use HTTP-only cookies with CSRF protection and refresh token rotation.
 
