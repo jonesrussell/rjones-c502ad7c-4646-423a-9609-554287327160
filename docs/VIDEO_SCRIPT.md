@@ -1,83 +1,111 @@
 # Video Presentation Script — Secure Task Management System
 
-Use this as your narration script and run sheet for the submission video (up to 10 minutes). Optional **[Show: …]** cues indicate when to screen-share the repo or running app.
+Narration script and run sheet for the submission video (up to 10 minutes). **[Show: ...]** cues indicate when to screen-share.
 
 ---
 
-## 1. Intro (≈1 min)
+## 1. Intro (~45 s)
 
-- This is the **Secure Task Management System** for the full-stack coding challenge.
-- Stack: **NX monorepo**, **NestJS** backend with TypeORM and SQLite, **Angular** frontend with TailwindCSS.
-- The system lets users manage tasks with **role-based access**: only authorized users can see and change data based on their **role** and **organization hierarchy**.
-- [Show: README or repo root — project name and stack.]
-
----
-
-## 2. Architecture (≈1–2 min)
-
-- The repo is an **NX workspace** with:
-  - **apps/api** — NestJS backend (TypeORM, SQLite, Passport JWT).
-  - **apps/dashboard** — Angular frontend (Tailwind, CDK drag-drop).
-  - **libs/data** — Shared TypeScript interfaces and DTOs (User, Task, Role, Permission, CreateTaskDto, etc.) used by both API and dashboard.
-  - **libs/auth** — Reusable RBAC: guards, decorators, and role–permission mapping so the API can enforce access in one place.
-- Rationale: a single source of truth for types and permissions keeps the API and UI in sync and avoids duplication.
-- [Show: NX project graph or folder tree — apps and libs.]
+- This is my **Secure Task Management System** for the full-stack coding challenge.
+- Stack: **NX monorepo**, **NestJS** backend with TypeORM and SQLite, **Angular 21** frontend with TailwindCSS.
+- The system manages tasks on a Kanban board with **role-based access control** — users only see and modify data based on their **role** and **organization hierarchy**.
+- Everything you see was built within the **8-hour time limit**. Rather than building the minimum and polishing later, I focused on getting the architecture right so every feature — registration, user management, org management, audit log — exercises the same RBAC system end-to-end. The extras aren't over-engineering; they're proof the access control actually scales.
+- [Show: repo root folder tree — apps and libs.]
 
 ---
 
-## 3. Authentication (≈2 min)
+## 2. Architecture (~1 min)
 
-- There is **no mock auth**. We use **real JWT authentication**.
-- **Login:** user submits email and password to `POST /api/auth/login`. The backend validates with Argon2 and returns an **access_token** and user object.
-- The frontend stores the token in **localStorage** and sends **Authorization: Bearer &lt;token&gt;** on **every** API request via an HTTP interceptor.
-- On the backend, a **global JwtAuthGuard** protects all routes. Routes that must be public (login, register) are marked with **@Public()** so the guard skips JWT validation there.
-- If the server returns **401**, the frontend clears the token and redirects to login.
-- [Show: auth.service.ts and auth.interceptor.ts in the dashboard; login flow in browser. Then app.module.ts and jwt-auth.guard.ts in the API.]
-
----
-
-## 4. RBAC and access control (≈2–3 min)
-
-- **Roles:** Owner, Admin, Viewer. **Permissions** include task:create, task:read, task:update, task:delete, audit:read, org:create, org:read, user:read, user:role_update.
-- **Role inheritance** lives in **libs/auth**: a map from each role to its permission list. Owner has all permissions including org:create; Admin has the same except org:create; Viewer has only task:read and org:read.
-- Controllers use **@RequirePermissions(Permission.TaskCreate)** (or similar) and a **PermissionsGuard** that checks the JWT user’s role against that list. **@Roles(UserRole.Owner, UserRole.Admin)** and **RolesGuard** restrict the audit log to Owner and Admin.
-- **Organization scoping:** an **OrganizationScopeService** returns the list of organization IDs the user can access. **Viewers** see only their own organization. **Admins and Owners** see their org **plus direct children** (2-level hierarchy). All task listing and single-task access filter by this list.
-- So a Viewer only sees tasks in their org and cannot create, edit, or delete. An Owner or Admin sees their org and child orgs and has full task CRUD and audit log access.
-- [Show: role-inheritance.ts and PermissionsGuard; OrganizationScopeService and tasks.service.ts (findAll / findOne). Optional: log in as owner vs viewer and show different task lists.]
+- **NX workspace** with four projects:
+  - **apps/api** — NestJS backend (TypeORM, SQLite, Passport JWT, argon2).
+  - **apps/dashboard** — Angular 21 frontend (TailwindCSS, Angular CDK drag-drop, Signals).
+  - **libs/data** — Shared TypeScript interfaces, DTOs, and enums consumed by both apps.
+  - **libs/auth** — Reusable RBAC library: guards, decorators, and role-permission mapping.
+- **Why shared libs?** `libs/data` is a single source of truth for types — the frontend sends exactly the shape the backend expects. `libs/auth` centralizes RBAC so adding a new permission-protected endpoint is one decorator, not custom logic.
+- [Show: NX project graph or folder tree.]
 
 ---
 
-## 5. API and audit (≈1 min)
+## 3. Authentication (~1.5 min)
 
-- **Task API:** POST /tasks (create), GET /tasks (list, org-scoped), GET /tasks/:id, PUT /tasks/:id, DELETE /tasks/:id. Each route has the right **@RequirePermissions** and the service uses **getAccessibleOrgIdsForUser** so results are scoped.
-- **Audit:** GET /audit-log is restricted to **Owner and Admin** via **@Roles**. The **AuditInterceptor** runs after successful handler execution: if the handler has **@AuditAction('task:create')** (or similar), it writes an entry to the **audit_logs** table (userId, organizationId, action, resource, optional metadata). So we have basic audit logging in the **database**, not just console or file.
-- [Show: tasks.controller.ts and audit.controller.ts; AuditInterceptor and audit.service.ts.]
-
----
-
-## 6. Frontend (≈1–2 min)
-
-- **Login UI** posts to the backend and, on success, stores the JWT and user and navigates to the task dashboard.
-- The **task dashboard** supports create, edit, and delete; **category filter** (Work / Personal); **drag-and-drop** between columns to change status and within a column to reorder (status and order are sent via PUT to the API).
-- Layout is **responsive** (e.g. columns stack on mobile, three columns on desktop). State is managed with **Angular Signals** (tasks, loading, current user, theme).
-- **Bonus:** task completion is shown with a **progress bar** and status counts; **dark/light mode** toggle with persistence; **keyboard shortcuts** (e.g. N for new task, T for theme, ? for shortcuts).
-- [Show: login page, then tasks page — create a task, drag between columns, toggle theme or open shortcuts.]
+- **Real JWT authentication** — no mock auth. Password hashing with **argon2**.
+- **Login:** `POST /api/auth/login` validates credentials, returns `access_token` (JWT) and user object.
+- **Registration:** `POST /api/auth/register` — new users join the root org as Viewer.
+- Frontend stores the token in **localStorage** and sends `Authorization: Bearer <token>` on every request via an HTTP interceptor. On **401**, it clears the token and redirects to login.
+- Backend: a **global JwtAuthGuard** (registered as `APP_GUARD` in `app.module.ts`) protects all routes. `@Public()` decorator opts out login and register.
+- The JWT strategy also **re-validates** the user exists in the database — so a deleted user's unexpired token is rejected.
+- [Show: login page — use a demo credential button to log in as Owner. Briefly show jwt.strategy.ts validate method.]
 
 ---
 
-## 7. Tradeoffs and unfinished areas (≈1 min)
+## 4. RBAC and Access Control (~2.5 min)
 
-- **Repo naming:** The spec asks for a repo name like *firstnameLetter-lastname-uuid*. The recommended name is **rjones-&lt;uuid&gt;** (see README); the actual rename is done in the host (GitHub/GitLab) and the local remote updated.
-- **JWT storage:** Tokens are in **localStorage**. For production I’d use **HTTP-only cookies**, **CSRF protection**, and **refresh tokens** with rotation.
-- **RBAC:** Permission checks run per request; for higher load or dynamic roles, **caching** (e.g. by userId and role version) would help.
-- **Org hierarchy:** The implementation is **2-level** (root and children). Deeper trees would need something like a recursive CTE or a closure table.
-- **Code comments:** JSDoc has been added to the public API surface (controllers, services, guards, libs) for maintainability and IDE support.
-- [Show: README “Future Considerations” or “Repository name” section if desired.]
+- **Three roles:** Owner, Admin, Viewer. **Nine permissions** (task CRUD, audit:read, org:create, org:read, user:read, user:role_update).
+- **Role-permission map** in `libs/auth/src/role-inheritance.ts`:
+  - **Owner** — all 9 permissions.
+  - **Admin** — same minus org:create (8).
+  - **Viewer** — task:read and org:read only (2).
+- Controllers use `@RequirePermissions(Permission.TaskCreate)` and a **PermissionsGuard** that checks the user's role against the map. One decorator, one guard — no per-endpoint custom logic.
+- **Organization scoping** via `OrganizationScopeService`:
+  - **Viewers** see only their own organization's tasks.
+  - **Admins/Owners** see their org **plus direct children** (2-level hierarchy).
+  - All task queries filter by `organizationId IN (accessibleOrgIds)`.
+- **Demo:** Log in as Owner — 17 tasks across Root Org + Child Org. Log out, log in as Viewer — 12 tasks (Root Org only), no create/edit/delete buttons, no audit link.
+- [Show: role-inheritance.ts, then OrganizationScopeService, then demo switching between Owner and Viewer.]
 
 ---
 
-## 8. Outro (≈30 s)
+## 5. API and Audit (~1 min)
 
-- **Setup:** See the README for prerequisites, `.env` (JWT_SECRET, DATABASE_PATH, PORT), and how to run the API and dashboard (`npm run dev` or `npx nx serve api` / `npx nx serve dashboard`).
-- **Tests:** `npm test` runs Jest for the API, auth lib, and dashboard.
+- **Task API:** Full CRUD at `/api/tasks`. Each route has `@RequirePermissions` and the service enforces org scoping. Soft deletes via `@DeleteDateColumn`.
+- **Additional APIs:** `/api/organizations` (list, create), `/api/users` (list, update role), `/api/auth/me` (profile update). All use the same RBAC guards and org scoping — same pattern, no special cases.
+- **Audit logging:** A global `AuditInterceptor` (registered as `APP_INTERCEPTOR`) writes to the `audit_logs` table after successful actions annotated with `@AuditAction`. Database-backed, not just console.
+- **Input validation:** Global `ValidationPipe` with `whitelist: true` strips undeclared properties, preventing mass-assignment.
+- [Show: tasks.controller.ts — the decorator stack (@Post, @RequirePermissions, @AuditAction). Then the audit page in the UI.]
+
+---
+
+## 6. Frontend (~1.5 min)
+
+- **State management:** I chose **Angular Signals** over NgRx or RxJS-based stores. Signals are Angular's built-in reactive primitive — no third-party dependencies, less boilerplate, and the reactive graph (tasks signal → computed filtered/sorted signals → template bindings) maps naturally to how a Kanban board works. Services expose `signal.asReadonly()` publicly; components derive state with `computed()`.
+- **Kanban board** with CDK **drag-and-drop**:
+  - Drag between columns changes status; drag within a column reorders.
+  - Uses **optimistic updates** — the UI updates immediately, syncs with the server in background. On error, reloads from API.
+  - Sort order uses a **midpoint algorithm** (average of neighbors) so no reindexing is needed.
+- **Features:** category filter (Work/Personal), task completion progress bar with status counts, demo credential buttons on login, role badge in header, profile settings, user role management, organization management.
+- **Bonus features:** dark/light mode toggle (persisted to localStorage, falls back to `prefers-color-scheme`), keyboard shortcuts (N/T/?/Esc), responsive layout, ARIA labels and focus management.
+- [Show: create a task, drag between columns, toggle dark mode, press ? for shortcuts. Briefly show the profile or user management page.]
+
+---
+
+## 7. Testing (~45 s)
+
+- **53 tests** across 9 suites, all passing:
+  - **API (11):** Auth service unit tests. Tasks controller and Audit controller integration tests — full NestJS bootstrap with in-memory SQLite, login as different roles, verify RBAC.
+  - **Auth lib (7):** Role-permission resolution for each role.
+  - **Dashboard (35):** Login component, Tasks service, Task card, Tasks page — test form visibility by role, signal state, keyboard shortcuts.
+- Backend integration tests use **supertest** with real JWT tokens — no mocked auth in tests either.
+- CI runs **lint + typecheck + test + build** on every push.
+- [Show: terminal running `npm test` — all green.]
+
+---
+
+## 8. Tradeoffs and Future Considerations (~1 min)
+
+- **JWT storage:** Tokens are in localStorage. For production I'd use HTTP-only cookies with CSRF protection and refresh token rotation.
+- **Permission scaling:** Checks currently run per-request against a static map. For dynamic roles or high traffic: add a Redis cache keyed by userId + role version, invalidated on role change.
+- **Org hierarchy:** 2-level (root + children). Deeper trees would need recursive CTE or a closure table.
+- **Database:** SQLite is perfect for this demo. Production would use PostgreSQL.
+- **Deployment:** I included a Docker Compose setup with Caddy reverse proxy — `docker compose up` runs the full stack. Not required by the spec, but it validates the architecture works end-to-end.
+- [Show: README "Future Considerations" section.]
+
+---
+
+## 9. Outro (~15 s)
+
+- **Setup:** `npm install`, copy `.env.example` to `.env`, `npm run dev`. Seed data creates 4 users and 17 tasks on first run.
 - Thank you for watching.
+
+---
+
+**Estimated total: ~10 min** (45s + 60s + 90s + 150s + 60s + 90s + 45s + 60s + 15s = 9 min 15 s)

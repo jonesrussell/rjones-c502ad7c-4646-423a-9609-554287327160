@@ -19,6 +19,18 @@ import { HealthModule } from './health/health.module';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { AuditInterceptor } from './audit/audit.interceptor';
 
+/**
+ * Root module — configures the global request pipeline and database connection.
+ *
+ * Request lifecycle (applied in provider order):
+ *   1. JwtAuthGuard (APP_GUARD) — authenticates every request via JWT; skip with @Public()
+ *   2. PermissionsGuard / RolesGuard — applied per-controller via @RequirePermissions / @Roles
+ *   3. Controller handler
+ *   4. AuditInterceptor (APP_INTERCEPTOR) — logs actions annotated with @AuditAction after success
+ *
+ * Database: SQLite with synchronize disabled; schema managed via TypeORM migrations
+ * that run automatically on startup (migrationsRun: true).
+ */
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -52,6 +64,7 @@ import { AuditInterceptor } from './audit/audit.interceptor';
     HealthModule,
   ],
   providers: [
+    // Global guards/interceptors: every request passes through these automatically.
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
   ],

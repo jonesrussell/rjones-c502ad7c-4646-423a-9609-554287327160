@@ -19,7 +19,8 @@
             "input": "apps/dashboard/public"
           }
         ],
-        "styles": ["apps/dashboard/src/styles.css"]
+        "styles": ["apps/dashboard/src/styles.css"],
+        "allowedCommonJsDependencies": ["validator"]
       },
       "configurations": {
         "production": {

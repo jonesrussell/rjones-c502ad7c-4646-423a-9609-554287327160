@@ -23,6 +23,7 @@ async function bootstrap() {
   if (config.get('corsEnabled') !== false) {
     app.enableCors();
   }
+  // whitelist: true strips properties not declared in the DTO — prevents mass-assignment attacks.
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
   const globalPrefix = config.get<string>('globalPrefix') || 'api';
   app.setGlobalPrefix(globalPrefix);

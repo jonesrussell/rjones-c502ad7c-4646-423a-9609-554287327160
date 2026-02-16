@@ -4,6 +4,10 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 
+/**
+ * HTTP interceptor: attaches JWT Bearer token to outgoing requests
+ * and handles 401 responses by logging out and redirecting to login.
+ */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);

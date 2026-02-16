@@ -18,6 +18,11 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     });
   }
 
+  /**
+   * Called after Passport verifies the JWT signature and expiration.
+   * Re-checks the user still exists in DB (guards against deleted/disabled users
+   * holding a valid token). Returns the JWT payload as request.user.
+   */
   async validate(payload: JwtPayload): Promise<JwtPayload> {
     const user = await this.authService.findById(payload.sub);
     if (!user) throw new UnauthorizedException();

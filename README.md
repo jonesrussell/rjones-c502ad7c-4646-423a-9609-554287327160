@@ -29,7 +29,7 @@ cp .env.example .env
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| JWT_SECRET | Secret for signing JWT tokens | (required in production) |
+| JWT_SECRET | Secret for signing JWT tokens | Dev fallback auto-applied; **required** in production |
 | DATABASE_PATH | SQLite database file path | `./data/sqlite.db` |
 | PORT | API server port | `3000` |
 
@@ -39,7 +39,7 @@ Runtime config is loaded from `apps/api/config/default.json` and optional `apps/
 
 **Performance budgets (dashboard):** Initial bundle warning 500kb / error 1mb; per-component styles 4kb / 8kb. See `apps/dashboard/project.json` configurations. Routes use lazy `loadComponent` for code splitting.
 
-**Environment promotion:** Config files `apps/api/config/{development,staging,production}.json` overlay `default.json`. Set `NODE_ENV` (dev/staging/production) to load the appropriate config. For deployment: dev from `main`; staging from `main`; prod from `release/*` or tagged releases. Use CI secrets for `JWT_SECRET`, `DATABASE_PATH`, etc. per environment.
+**Environment promotion:** Config file `apps/api/config/production.json` overlays `default.json`. Set `NODE_ENV=production` to load the production config. Environment variables (`JWT_SECRET`, `DATABASE_PATH`, etc.) override file values. Use CI secrets for sensitive values per environment.
 
 **Frontend** (compile-time, in `apps/dashboard/src/environments/`):
 
@@ -210,7 +210,9 @@ Request → JwtAuthGuard (skip if @Public) → PermissionsGuard/RolesGuard → C
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
 | POST | /api/auth/login | No | Login with email/password |
-| GET | /api/auth/me | JWT | Current user info |
+| POST | /api/auth/register | No | Register new user (Viewer role, root org) |
+| GET | /api/auth/me | JWT | Current user info (with organizationName) |
+| PATCH | /api/auth/me | JWT | Update email and/or password |
 
 **Login request:**
 
@@ -273,6 +275,20 @@ Request → JwtAuthGuard (skip if @Public) → PermissionsGuard/RolesGuard → C
   }
 ]
 ```
+
+### Organizations
+
+| Method | Endpoint | Permission | Description |
+|--------|----------|------------|-------------|
+| GET | /api/organizations | org:read | List accessible organizations |
+| POST | /api/organizations | org:create | Create child organization (Owner only) |
+
+### Users
+
+| Method | Endpoint | Permission | Description |
+|--------|----------|------------|-------------|
+| GET | /api/users | user:read | List users (org-scoped) |
+| PATCH | /api/users/:id/role | user:role_update | Update a user's role |
 
 ### Audit Log
 
@@ -341,11 +357,12 @@ Toggle between themes; preference persists in `localStorage` and falls back to s
 
 ## Future Considerations
 
-- **JWT storage:** JWTs are stored in `localStorage`. For production: use HTTP-only cookies with CSRF protection and refresh tokens with rotation.
-- **RBAC caching:** Permission checks run per request. For dynamic roles or higher load, add an in-memory or Redis cache keyed by `userId` + `roleVersion`.
+- **JWT refresh tokens:** JWTs are stored in `localStorage`. For production: use HTTP-only cookies with CSRF protection and refresh tokens with rotation to limit token lifetime.
+- **CSRF protection:** Add CSRF tokens for state-changing requests when moving to cookie-based JWT storage.
+- **Efficient scaling of permission checks:** Permission checks currently run per request against a static role-permission map. For dynamic roles or higher load: add an in-memory or Redis cache keyed by `userId` + `roleVersion`, invalidated on role change. This avoids repeated lookups while keeping permissions consistent.
 - **Org hierarchy:** Current implementation supports 2-level hierarchy. For deeper trees: use recursive CTE (PostgreSQL) or a closure table.
-- **Advanced role delegation:** Allow Admins to delegate permissions within their org.
-- **Production security:** CSRF protection, rate limiting, security headers, input sanitization.
+- **Advanced role delegation:** Allow Admins to delegate specific permissions to users within their org, enabling more granular access control without creating new roles.
+- **Production security:** Rate limiting, security headers (HSTS, CSP), input sanitization beyond class-validator whitelisting.
 
 ---
 
