@@ -16,7 +16,7 @@ Narration script and run sheet for the submission video (up to 10 minutes). **Sh
 
 ## 2. Architecture (~1 min)
 
-- **Show:** NX project graph or folder tree (e.g. `apps/api/`, `apps/dashboard/`, `libs/data/`, `libs/auth/`).
+- **Show:** NX project graph or folder tree. Run: `npx nx graph` (opens in browser), or use your IDE’s file tree (e.g. `apps/api/`, `apps/dashboard/`, `libs/data/`, `libs/auth/`).
 - **NX workspace** with four projects:
   - **apps/api** — NestJS backend (TypeORM, SQLite, Passport JWT, argon2).
   - **apps/dashboard** — Angular 21 frontend (TailwindCSS, Angular CDK drag-drop, Signals).
