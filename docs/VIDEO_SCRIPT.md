@@ -20,8 +20,8 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
   - **apps/api** — NestJS backend (TypeORM, SQLite, Passport JWT, argon2).
   - **apps/dashboard** — Angular 21 frontend (TailwindCSS, Angular CDK drag-drop, Signals).
   - **libs/data** — Shared TypeScript interfaces, DTOs, and enums consumed by both apps.
-  - **libs/auth** — Reusable RBAC library: guards, decorators, and role-permission mapping.
-- **Why shared libs?** `libs/data` is a single source of truth for types — the frontend sends exactly the shape the backend expects. `libs/auth` centralizes RBAC so adding a new permission-protected endpoint is one decorator, not custom logic.
+  - **libs/auth** — Reusable RBAC library: guards and decorators (Permission/Roles/AuditAction); role-permission mapping lives in libs/data so both apps use the same source.
+- **Why shared libs?** `libs/data` is a single source of truth for types and role-permission mapping — the frontend sends exactly the shape the backend expects. `libs/auth` centralizes guards and decorators so adding a new permission-protected endpoint is one decorator, not custom logic.
 - [Show: NX project graph or folder tree.]
 
 ---
@@ -41,17 +41,17 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 ## 4. RBAC and Access Control (~2.5 min)
 
 - **Three roles:** Owner, Admin, Viewer. **Nine permissions** (task CRUD, audit:read, org:create, org:read, user:read, user:role_update).
-- **Role-permission map** in `libs/auth/src/role-inheritance.ts`:
+- **Role-permission map** in `libs/data/src/role-permissions.ts`:
   - **Owner** — all 9 permissions.
   - **Admin** — same minus org:create (8).
   - **Viewer** — task:read and org:read only (2).
-- Controllers use `@RequirePermissions(Permission.TaskCreate)` and a **PermissionsGuard** that checks the user's role against the map. One decorator, one guard — no per-endpoint custom logic.
+- Controllers use `@RequirePermissions(Permission.TaskCreate)` and a **PermissionsGuard** (in libs/auth) that checks the user's role against the map. One decorator, one guard — no per-endpoint custom logic.
 - **Organization scoping** via `OrganizationScopeService`:
   - **Viewers** see only their own organization's tasks.
   - **Admins/Owners** see their org **plus direct children** (2-level hierarchy).
   - All task queries filter by `organizationId IN (accessibleOrgIds)`.
 - **Demo:** Log in as Owner — 17 tasks across Root Org + Child Org. Log out, log in as Viewer — 12 tasks (Root Org only), no create/edit/delete buttons, no audit link.
-- [Show: role-inheritance.ts, then OrganizationScopeService, then demo switching between Owner and Viewer.]
+- [Show: libs/data role-permissions.ts, then OrganizationScopeService, then demo switching between Owner and Viewer.]
 
 ---
 
@@ -103,7 +103,7 @@ Narration script and run sheet for the submission video (up to 10 minutes). **[S
 
 ## 9. Outro (~15 s)
 
-- **Setup:** `npm install`, copy `.env.example` to `.env`, `npm run dev`. Seed data creates 4 users and 17 tasks on first run.
+- **Setup:** `npm install`, copy `.env.example` to `.env` and set `JWT_SECRET`, then `npm run dev`. Seed data creates 4 users and 17 tasks on first run.
 - Thank you for watching.
 
 ---
