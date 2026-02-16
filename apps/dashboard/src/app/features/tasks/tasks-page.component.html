@@ -343,6 +343,7 @@
                   bg-white shadow-xl border border-slate-200
                   dark:bg-navy-800 dark:shadow-2xl dark:border-navy-600"
            role="document"
+           cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
            (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display text-lg font-bold

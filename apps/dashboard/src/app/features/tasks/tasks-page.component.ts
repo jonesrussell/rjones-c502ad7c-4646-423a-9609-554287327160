@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed, ViewChild, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { RouterLink } from '@angular/router';
 import { TasksService, Task, TaskStatus } from '../../core/tasks.service';
@@ -20,7 +21,7 @@ import { getRoleBadgeClasses } from '../../core/role-utils';
 @Component({
   selector: 'app-tasks-page',
   standalone: true,
-  imports: [CommonModule, DragDropModule, TaskCardComponent, TaskFormComponent, RouterLink],
+  imports: [CommonModule, A11yModule, DragDropModule, TaskCardComponent, TaskFormComponent, RouterLink],
   templateUrl: './tasks-page.component.html',
 })
 export class TasksPageComponent implements OnInit {
