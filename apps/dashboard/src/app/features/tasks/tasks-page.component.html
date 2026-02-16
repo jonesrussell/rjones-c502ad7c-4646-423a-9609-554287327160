@@ -354,6 +354,8 @@
       <div class="relative rounded-2xl p-6 w-full max-w-sm animate-slide-up
                   bg-white shadow-xl border border-slate-200
                   dark:bg-navy-800 dark:shadow-2xl dark:border-navy-600"
+           role="document"
+           tabindex="0"
            cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
            (click)="$event.stopPropagation()" (keydown.escape)="showShortcuts.set(false)" (keydown)="$event.stopPropagation()">
         <div class="flex items-center justify-between mb-4">
