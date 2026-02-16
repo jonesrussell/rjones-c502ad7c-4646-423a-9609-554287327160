@@ -10,8 +10,6 @@ export interface AppConfig {
   globalPrefix: string;
 }
 
-const DEV_SECRET = 'dev-secret-change-in-production';
-
 function loadJsonIfExists(filePath: string): Record<string, unknown> | null {
   if (!fs.existsSync(filePath)) {
     return null;
@@ -47,10 +45,17 @@ export function loadConfig(): AppConfig {
 
   const merged = { ...defaultConfig, ...envConfig } as Record<string, unknown>;
 
+  const jwtSecret = process.env.JWT_SECRET ?? merged.jwtSecret;
+  if (jwtSecret === undefined || jwtSecret === '') {
+    throw new Error(
+      'JWT_SECRET must be set. Set the JWT_SECRET environment variable or provide jwtSecret in config/default.json or config/{NODE_ENV}.json.'
+    );
+  }
+
   const config: AppConfig & Record<string, unknown> = {
     port: Number(process.env.PORT ?? merged.port ?? 3000),
     databasePath: (process.env.DATABASE_PATH ?? merged.databasePath ?? './data/sqlite.db') as string,
-    jwtSecret: (process.env.JWT_SECRET ?? merged.jwtSecret ?? DEV_SECRET) as string,
+    jwtSecret: jwtSecret as string,
     jwtExpiresIn: (process.env.JWT_EXPIRES_IN ?? merged.jwtExpiresIn ?? '7d') as string,
     corsEnabled: process.env.CORS_ENABLED !== 'false' && merged.corsEnabled !== false,
     globalPrefix: (process.env.GLOBAL_PREFIX ?? merged.globalPrefix ?? 'api') as string,
@@ -60,12 +65,6 @@ export function loadConfig(): AppConfig {
   config.JWT_EXPIRES_IN = config.jwtExpiresIn;
   config.DATABASE_PATH = config.databasePath;
   config.PORT = String(config.port);
-
-  if (env === 'production' && config.jwtSecret === DEV_SECRET) {
-    throw new Error(
-      'JWT_SECRET must be set in production. Set the JWT_SECRET environment variable or provide it in config/production.json.'
-    );
-  }
 
   return config as AppConfig;
 }
