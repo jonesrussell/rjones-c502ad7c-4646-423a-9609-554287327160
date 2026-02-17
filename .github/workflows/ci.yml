@@ -9,6 +9,8 @@ on:
 jobs:
   lint-test-build:
     runs-on: ubuntu-latest
+    env:
+      JWT_SECRET: ci-secret-do-not-use-in-production
     steps:
       - uses: actions/checkout@v4
 
